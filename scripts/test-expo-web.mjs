@@ -63,7 +63,9 @@ try {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect
-      .poll(() => dialog.evaluate((element) => element.contains(document.activeElement)))
+      .poll(() =>
+        dialog.evaluate((element) => element.contains(element.ownerDocument.activeElement)),
+      )
       .toBe(true);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);

@@ -10,10 +10,6 @@ on:
         description: Existing release tag
         required: true
         type: string
-      device_acceptance_url:
-        description: Link to passed Web, iOS and Android acceptance for a stable release
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -21,9 +17,11 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    concurrency:
+      group: npm-publish-hamster-note-components
+      cancel-in-progress: false
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
-      ACCEPTANCE_URL: ${{ inputs.device_acceptance_url }}
     steps:
       - name: Checkout release validator
         uses: actions/checkout@v4
@@ -48,7 +46,12 @@ jobs:
           cache-dependency-path: release/yarn.lock
       - name: Route release
         run: |
-          node validator/scripts/release-target.mjs "$RELEASE_TAG" release/package.json > route.json
+          release_sha=$(git -C release rev-parse HEAD)
+          args=("$RELEASE_TAG" release/package.json "$release_sha")
+          if [[ "$RELEASE_TAG" != *-beta.* ]]; then
+            args+=("validator/release-acceptance/$RELEASE_TAG.json")
+          fi
+          node validator/scripts/release-target.mjs "${args[@]}" > route.json
           jq -r '"RELEASE_VERSION=" + .version, "PUBLISH_TAG=" + .distTag' route.json >> "$GITHUB_ENV"
       - name: Build and pack
         working-directory: release
@@ -72,8 +75,7 @@ jobs:
           fi
           latest=$(npm view "$PACKAGE@latest" version)
           if [ "$PUBLISH_TAG" = latest ]; then
-            test "$latest" != "$RELEASE_VERSION"
-            test "$(printf '%s\n' "$latest" "$RELEASE_VERSION" | sort -V | tail -n 1)" = "$RELEASE_VERSION"
+            node ../validator/scripts/release-target.mjs --assert-latest "$RELEASE_VERSION" "$latest"
           fi
           npm publish "./$PACK_FILE" --tag "$PUBLISH_TAG" --access public
           test "$(npm view "$PACKAGE@$PUBLISH_TAG" version)" = "$RELEASE_VERSION"
