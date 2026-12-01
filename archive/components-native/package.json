@@ -1,6 +1,7 @@
 {
   "name": "@hamster-note/components-native",
   "version": "0.1.0-beta.0",
+  "private": true,
   "description": "HamsterNote native foundation components for Expo SDK57, iOS and Android.",
   "type": "module",
   "license": "MIT",

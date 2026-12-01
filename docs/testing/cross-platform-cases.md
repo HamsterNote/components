@@ -1,6 +1,8 @@
 # 三端共享行为清单
 
-统一数据：`fixtures/cross-platform.json`。Web 运行 Demo 的 `?validation=1` 页面；Expo 运行 `examples/native/`，仅使用安装后的原生 tarball。版本目标及接入见 `packages/components-native/README.md`。Web 的开合/回焦由 fixture 包装既有表面实现，原 Web Popover 本身不承诺这些功能。
+统一数据为 `fixtures/cross-platform.json`。Web 运行 Demo 的 `?validation=1`。Expo 运行 `examples/native/`，从同一主包 tarball 安装，使用 `App.web.tsx` 和原生入口分别演示平台 API。[版本与接入说明](../../README.md#web-与-expo)
+
+在原生示例的「浮层」页检查新增用例。依次检查五种 Badge、Kbd 顺序、卡片选中计数、行内与宿主加载及释放、Dialog 遮罩关闭配置、四向 Drawer 和两种 Confirm。Confirm 的确认和取消分别返回 `true` 和 `false`，加载期间重复点按不增加回调。Android 系统返回、iOS 无障碍退出、原生中文输入法和 VoiceOver/TalkBack 焦点需在对应设备操作并记录系统版本。
 
 本轮 iOS/Android 真机及操作员未落实，所有原生结果为 **待执行**。构建/静态审查不代表行为或无障碍验收通过。设备须各至少一台真机；模拟器、Expo DOM、HAM-164、PencilKit 的结果均不能替代。
 

@@ -10,23 +10,20 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 // Every public subpath is consumed from the installed tarball, never a source alias.
-import { ThemeProvider, useTheme, type NativeTheme } from '@hamster-note/components-native';
-import {
-  Button,
-  type ButtonVariant,
-  type ButtonSize,
-} from '@hamster-note/components-native/button';
-import { Icon, ICON_NAMES, type IconName } from '@hamster-note/components-native/icon';
-import { Popover } from '@hamster-note/components-native/popover';
+import { ThemeProvider, useTheme, type NativeTheme } from '@hamster-note/components';
+import { Button, type ButtonVariant, type ButtonSize } from '@hamster-note/components/button';
+import { Icon, ICON_NAMES, type IconName } from '@hamster-note/components/icon';
+import { Popover } from '@hamster-note/components/popover';
 import {
   Menu,
   MenuItem,
   MenuSubmenu,
   MenuLabel,
   MenuSeparator,
-} from '@hamster-note/components-native/menu';
-import { TextField } from '@hamster-note/components-native/text-field';
-import { THEME_ACCENTS, type ThemeAccentPreset } from '@hamster-note/components-native/theme';
+} from '@hamster-note/components/menu';
+import { TextField } from '@hamster-note/components/text-field';
+import { THEME_ACCENTS, type ThemeAccentPreset } from '@hamster-note/components/theme';
+import { FoundationExamples } from './FoundationExamples';
 import data from '../../fixtures/cross-platform.json';
 
 type Category = 'button' | 'icon' | 'form' | 'overlay' | 'theme';
@@ -849,9 +846,10 @@ function Surface({
                 }}
                 onToggleFallback={() => setFallback(!fallback)}
               />
+              {category === 'overlay' && <FoundationExamples />}
               <View style={[styles.footer, { borderTopColor: t.colors.border }]}>
                 <Text style={[styles.footerText, { color: t.colors.textMuted }]}>
-                  @hamster-note/components-native
+                  @hamster-note/components
                 </Text>
                 <Text style={[styles.footerText, { color: t.colors.textMuted }]}>
                   {t.mode} / {accent}

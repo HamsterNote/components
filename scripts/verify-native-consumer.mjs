@@ -1,119 +1,157 @@
-import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-const out = path.resolve(process.argv[2] ?? 'artifacts/native');
-mkdirSync(out, { recursive: true });
-const consumer = mkdtempSync(path.join(tmpdir(), 'ham163-native-consumer-'));
-const tarball = path.resolve('artifacts/native/hamster-note-components-native-0.1.0-beta.0.tgz');
-const native = JSON.parse(readFileSync('packages/components-native/package.json', 'utf8'));
-const versions = native.devDependencies;
-copyFileSync(tarball, path.join(consumer, 'native.tgz'));
-const manifest = {
-  name: 'ham163-isolated-consumer',
-  version: '1.0.0',
-  private: true,
-  type: 'module',
-  dependencies: {
-    '@hamster-note/components-native': 'file:./native.tgz',
-    react: versions.react,
-    'react-native': versions['react-native'],
-    'react-native-svg': versions['react-native-svg'],
-  },
-};
-writeFileSync(path.join(consumer, 'package.json'), JSON.stringify(manifest, null, 2));
-const install = execFileSync(
-  'npm',
-  ['install', '--ignore-scripts', '--registry=https://registry.npmjs.org'],
-  { cwd: consumer, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-);
-writeFileSync(path.join(out, 'consumer-install.txt'), install);
-const tree = execFileSync('npm', ['ls', '--all', '--json'], {
-  cwd: consumer,
-  encoding: 'utf8',
-  maxBuffer: 20_000_000,
-});
-writeFileSync(path.join(out, 'consumer-tree.json'), tree);
-copyFileSync(
-  path.join(consumer, 'package-lock.json'),
-  path.join(out, 'consumer-package-lock.json'),
-);
-copyFileSync(path.join(consumer, 'package.json'), path.join(out, 'consumer-package.json'));
-const lock = JSON.parse(readFileSync(path.join(consumer, 'package-lock.json'), 'utf8'));
-const forbidden = Object.keys(lock.packages).filter((p) =>
-  /node_modules\/(react-dom|@hamster-note\/components)(?:\/|$)/.test(p),
-);
-if (forbidden.length) throw new Error('Forbidden packages: ' + forbidden.join(', '));
-const entries = ['.', 'button', 'icon', 'popover', 'menu', 'text-field', 'theme'];
-writeFileSync(
-  path.join(consumer, 'entries.ts'),
-  entries
-    .map(
-      (entry, i) =>
-        `import * as Entry${i} from '@hamster-note/components-native${entry === '.' ? '' : '/' + entry}';\nvoid Entry${i};`,
-    )
-    .join('\n'),
-);
-writeFileSync(
-  path.join(consumer, 'tsconfig.json'),
-  JSON.stringify(
-    {
+import { pathToFileURL } from 'node:url';
+import ts from 'typescript';
+
+const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
+export const manifest = read('package.json');
+export const output = path.resolve('artifacts/native');
+export const entries = Object.keys(manifest.exports).filter((key) => key !== './styles.css');
+export const specifiers = entries.map((key) => manifest.name + key.slice(1));
+export const imports = specifiers.map((name, index) => `import * as Entry${index} from '${name}';`);
+export const useEntries = `console.log(${entries.map((_, i) => `Object.keys(Entry${i})`).join(', ')});`;
+
+export function verifyConsumer(platform) {
+  const native = platform === 'react-native';
+  const versions = native ? read('examples/native/package.json') : manifest;
+  const peers = native ? ['react', 'react-native', 'react-native-svg'] : ['react', 'react-dom'];
+  const tarball = path.join(output, `hamster-note-components-${manifest.version}.tgz`);
+  const consumer = mkdtempSync(path.join(tmpdir(), `ham443-${platform}-`));
+  const write = (file, content) => writeFileSync(path.join(consumer, file), content);
+  const save = (name, content) => writeFileSync(path.join(output, `${platform}-${name}`), content);
+  mkdirSync(output, { recursive: true });
+  write(
+    'package.json',
+    JSON.stringify(
+      {
+        name: `ham443-${platform}-consumer`,
+        private: true,
+        type: 'module',
+        dependencies: {
+          [manifest.name]: `file:${tarball}`,
+          ...Object.fromEntries(
+            peers.map((name) => [
+              name,
+              (native ? versions.dependencies : versions.devDependencies)[name],
+            ]),
+          ),
+        },
+        devDependencies: {
+          '@types/react': versions.devDependencies['@types/react'],
+          ...(!native && { '@types/react-dom': versions.devDependencies['@types/react-dom'] }),
+        },
+      },
+      null,
+      2,
+    ),
+  );
+  const run = (command, args) =>
+    execFileSync(command, args, {
+      cwd: consumer,
+      encoding: 'utf8',
+      maxBuffer: 20_000_000,
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+  save('install.log', run('npm', ['install', '--ignore-scripts', '--no-audit']));
+  save('install-tree.json', run('npm', ['ls', '--all', '--json']));
+  const lock = read(path.join(consumer, 'package-lock.json'));
+  const forbidden = native
+    ? ['react-dom', 'react-native-web']
+    : ['react-native', 'react-native-svg'];
+  forbidden.push('@hamster-note/components-native');
+  assert.deepEqual(
+    Object.keys(lock.packages).filter((key) =>
+      forbidden.some(
+        (name) => key.endsWith('/node_modules/' + name) || key === 'node_modules/' + name,
+      ),
+    ),
+    [],
+  );
+
+  const props = native
+    ? 'const props: ButtonProps = { children: "ok", onPress() {} }; const field: TextFieldProps = { label: "Title", onChangeText(_text: string) {} };'
+    : 'const props: ButtonProps = { children: "ok", onClick() {} }; const field: TextFieldProps = { label: "Title", onChange() {} };';
+  if (!native) write('css.d.ts', "declare module '*.css';");
+  write(
+    'entries.ts',
+    [
+      ...imports,
+      useEntries,
+      `import type { ButtonProps } from '${manifest.name}/button';`,
+      `import type { TextFieldProps } from '${manifest.name}/text-field';`,
+      props,
+      ...(!native ? [`import '${manifest.name}/styles.css';`] : []),
+    ].join('\n'),
+  );
+  write(
+    'tsconfig.json',
+    JSON.stringify({
       compilerOptions: {
         strict: true,
         noEmit: true,
-        lib: ['ES2022'],
-        types: ['react', 'react-native'],
         skipLibCheck: true,
         module: 'ESNext',
         moduleResolution: 'Bundler',
         target: 'ES2022',
-        jsx: 'react-jsx',
+        customConditions: [platform],
+        lib: native ? ['ES2022'] : ['ES2022', 'DOM'],
+        types: native ? ['react', 'react-native'] : ['react', 'react-dom'],
       },
-      include: ['entries.ts'],
-    },
-    null,
-    2,
-  ),
-);
-// The compiler binary is a tool; module resolution starts at the isolated project.
-execFileSync(
-  'npm',
-  [
-    'install',
-    '--save-dev',
-    '@types/react@' + versions['@types/react'],
-    '--ignore-scripts',
-    '--registry=https://registry.npmjs.org',
-  ],
-  { cwd: consumer, stdio: 'pipe' },
-);
-const tsc = path.resolve('packages/components-native/node_modules/typescript/bin/tsc');
-execFileSync(process.execPath, [tsc, '--project', path.join(consumer, 'tsconfig.json')], {
-  cwd: consumer,
-  stdio: 'pipe',
-});
-for (const f of ['entries.ts', 'tsconfig.json'])
-  copyFileSync(path.join(consumer, f), path.join(out, 'consumer-' + f));
-writeFileSync(
-  path.join(out, 'consumer-result.json'),
-  JSON.stringify(
+      include: native ? ['entries.ts'] : ['entries.ts', 'css.d.ts'],
+    }),
+  );
+  const configPath = path.join(consumer, 'tsconfig.json');
+  const config = ts.getParsedCommandLineOfConfigFile(
+    configPath,
+    {},
     {
-      consumer,
-      tarball,
-      packageCount: Object.keys(lock.packages).length - 1,
-      forbidden,
-      typecheck: 'passed',
-      entries,
-      lib: ['ES2022'],
-      versions: Object.fromEntries(
-        ['react', 'react-native', 'react-native-svg'].map((name) => [name, versions[name]]),
-      ),
+      ...ts.sys,
+      onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
+        throw Error(diagnostic.messageText);
+      },
     },
-    null,
-    2,
-  ),
-);
-console.log(
-  'Isolated consumer installation, full tree and seven entry typecheck passed:',
-  consumer,
-);
+  );
+  save(
+    'typecheck.log',
+    run(process.execPath, [path.resolve('node_modules/typescript/bin/tsc'), '-p', configPath]),
+  );
+  write(
+    'resolve.mjs',
+    `console.log(JSON.stringify(${JSON.stringify(specifiers)}.map((entry) => import.meta.resolve(entry))));`,
+  );
+  const runtime = JSON.parse(run(process.execPath, [`--conditions=${platform}`, 'resolve.mjs']));
+  const resolutions = specifiers.map((specifier, index) => {
+    const target = manifest.exports[entries[index]][platform];
+    const base = path.join(consumer, 'node_modules', manifest.name);
+    const types = ts.resolveModuleName(
+      specifier,
+      path.join(consumer, 'entries.ts'),
+      config.options,
+      ts.sys,
+    ).resolvedModule?.resolvedFileName;
+    assert.equal(types, path.join(base, target.types), specifier);
+    assert.equal(runtime[index], pathToFileURL(path.join(base, target.default)).href, specifier);
+    return { specifier, types, runtime: runtime[index] };
+  });
+  if (!native) {
+    write(
+      'index.html',
+      '<html><body><script type="module" src="/entries.ts"></script></body></html>',
+    );
+    save(
+      'vite-build.log',
+      run(process.execPath, [path.resolve('node_modules/vite/bin/vite.js'), 'build']),
+    );
+  }
+  save('consumer-result.json', JSON.stringify({ consumer, tarball, resolutions }, null, 2));
+  console.log(
+    `${platform}: isolated install, ${entries.length} runtime and declaration targets, platform props, zero forbidden packages`,
+  );
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  verifyConsumer('react-native');
+}

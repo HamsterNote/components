@@ -1,4 +1,6 @@
 dist
+dist-native
+archive
 demo-dist
 .omo
 node_modules

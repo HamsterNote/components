@@ -1,5 +1,7 @@
 # @hamster-note/components-native
 
+此目录保留独立原生包的历史源码。请安装主包 `@hamster-note/components`，并按 [原生使用说明](../../README.md#web-与-expo) 迁移导入、主题和弹层。独立包已设为 private，发布流程已移除。
+
 Expo SDK57 的 iOS/Android 原生基础组件。当前是 `0.1.0-beta.0` 候选；真机读屏与中文键盘验收待执行，尚未发布。Web 原有调用方继续使用 `@hamster-note/components`；Expo web 验收可使用本包的 browser 条件构建，宿主安装 SDK57 对应的 react-native-web/react-dom/@expo/metro-runtime。
 
 兼容目标：Expo `>=57.0.31 <58`，RN `>=0.86.3 <0.87`，React `>=19.2.3 <19.3`，SVG `15.15.4`。已构建基线为 Expo57.0.31/RN0.86.3/React19.2.3；区间内其他 patch 组合仍需重新验证。Expo 不属于本库 peer。
