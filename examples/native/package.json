@@ -6,11 +6,12 @@
   "scripts": {
     "start": "expo start",
     "check": "expo install --check",
-    "bundle": "expo export --platform ios --platform android --source-maps"
+    "bundle": "expo export --platform ios --platform android --source-maps --max-workers 2",
+    "bundle:web": "expo export --platform web --source-maps --max-workers 2 --output-dir ../../artifacts/native/expo-web"
   },
   "dependencies": {
     "@expo/metro-runtime": "~57.0.17",
-    "@hamster-note/components-native": "file:../../artifacts/native/hamster-note-components-native-0.1.0-beta.0.tgz",
+    "@hamster-note/components": "file:../../artifacts/native/hamster-note-components-0.4.0-beta.0.tgz",
     "expo": "57.0.31",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
     "typescript": "~6.0.3"
   }
 }

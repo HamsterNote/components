@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0-beta.0]
+
+### Added
+
+- 主包根入口和 13 个组件子路径提供 Web 与 React Native 条件导出及对应声明。Web 继续使用既有 CSS，原生使用 Expo/RN/SVG 宿主 peers。
+- 原生覆盖按钮、图标、表单、徽标、按键提示、笔记卡片、加载、菜单、弹层、对话框、抽屉、确认和主题。无有效锚点时居中，按键提示只负责展示，命令式加载与确认通过宿主 Provider。
+
+### Changed
+
+- 独立原生包移入 private 归档并退出发布流程。消费者迁移至 `@hamster-note/components`，原生 TypeScript 启用 `react-native` 条件。
+- 候选版由同一 tarball 验证 Web 和 Expo 入口，beta 路由保留 npm `latest`。稳定版需要 Web、iOS 和 Android 验收证据。
+
 ## [0.3.0] - 2026-08-06
 
 ### Added

@@ -6,14 +6,6 @@
 
 ## Requirements
 
-### Requirement: 独立原生发布包
-
-系统 SHALL 独立发布 `@hamster-note/components-native`，提供根入口与 button、icon、popover、menu、text-field、theme 子路径及其类型声明。其安装依赖闭包和公共原生入口的运行解析图 MUST 不包含 Web 组件包、react-dom、DOM 渲染器或 CSS 运行依赖。仅改变代码入口条件 MUST 不被视为依赖隔离证据。
-
-#### Scenario: 干净项目安装所有公共入口
-- **WHEN** 在无 Web 包的干净消费项目安装原生发布 tarball 和声明的原生 peers，并解析其全部入口
-- **THEN** 安装不要求 react-dom，各入口 JS/类型均可解析，iOS/Android 的可达库模块中没有 DOM/CSS 运行依赖，且结果可由安装树与实际打包模块清单复核
-
 ### Requirement: 保持 Web 全量导出与行为
 
 Web 包 SHALL 保留 0.3.0 根入口及 `./button`、`./icon`、`./badge`、`./confirm`、`./dialog`、`./drawer`、`./kbd`、`./loading`、`./menu`、`./note-card`、`./popover`、`./text-field`、`./theme` 和 `./styles.css`，其既有调用及类型 MUST 继续可用，CSS 映射路径 MUST 保留为 `./dist/hamster-note-components.css`。新增原生能力 MUST 不引入新的宿主全局主题覆盖，不移除或削弱 Web 已有 ARIA、键盘与焦点行为。
@@ -28,16 +20,24 @@ Web 包 SHALL 保留 0.3.0 根入口及 `./button`、`./icon`、`./badge`、`./c
 
 ### Requirement: 明确版本支持窗口
 
-首期原生发行 SHALL 将支持窗口声明为 Expo `>=57.0.31 <58.0.0`、RN `>=0.86.3 <0.87.0`、React `>=19.2.3 <19.3.0`，并记录验收的实际锁定组合。原生 manifest SHALL 仅约束库所需 RN/React/SVG peers，不强制依赖 Expo 运行时。窗口以外版本 MUST 不宣传为已支持；Web peers SHALL 保留 React/ReactDOM `^19.0.0`。
+原生支持窗口 SHALL 为 Expo `>=57.0.31 <58.0.0`、RN `>=0.86.3 <0.87.0`、React `>=19.2.3 <19.3.0`，并记录实际验收锁定组合和原生 SVG peer。主包 MUST 不强制安装 Expo，宿主按平台提供 ReactDOM 或 RN/SVG peers。Web 的 React/ReactDOM 兼容范围 SHALL 保留 `^19.0.0`，窗口外版本 MUST 不宣传为已验证。
 
 #### Scenario: 基线与窗口外版本
-- **WHEN** 消费者查阅兼容表和原生 manifest
-- **THEN** 能找到 SDK57/RN0.86.3/React19.2.3 验收基线、实际 patch 与必要 SVG peer，且更高 SDK 不被标记为已验证，Web peer 契约不变
+- **WHEN** 消费者查阅兼容表并安装对应平台 peers
+- **THEN** 文档载明实际验证的 SDK57/RN 0.86.3/React 19.2.3 及 SVG 版本，Web 的 React/ReactDOM 兼容范围保持原值，更高 SDK 不被标记为已验证
 
-### Requirement: 独立版本与标签路由
+### Requirement: 双端单包条件入口
 
-Web 包 SHALL 继续以根 package.json 和 `v<version>` 标签发布；原生包 SHALL 使用独立版本、manifest 及 `native-v<version>` 标签，从 `0.1.0-beta.0` 起步。每个发布任务 MUST 校验对应版本并只发布目标包；原生预发布 MUST 不推进 latest，稳定版推广 MUST 以三端验收通过为前提。已发布版本 MUST 不覆盖。
+`@hamster-note/components` SHALL 从根与 button、icon、badge、confirm、dialog、drawer、kbd、loading、menu、note-card、popover、text-field、theme 子路径提供平台条件及对应类型。`browser` 与普通 ESM `import` SHALL 使用既有 Web 路径，iOS 与 Android 的 `react-native` 条件 SHALL 使用真实原生实现。原生安装 MUST 无需 ReactDOM，其可达组件图 MUST 无 DOM 渲染器或 CSS 运行依赖。独立 Web 安装 MUST 无需 React Native 或原生 SVG。
 
-#### Scenario: 标签匹配与预发布隔离
-- **WHEN** 分别处理 Web v 标签和原生 native-v beta 标签
-- **THEN** 仅各自目标包被构建并发布，原生 beta 进入 beta dist-tag，Web 版本及 latest 不被误改，版本不匹配时拒绝发布
+#### Scenario: 隔离消费同一发行包
+- **WHEN** Web 和 Expo 消费者分别在干净项目安装同一候选 tarball，并解析全部公共入口
+- **THEN** Web 和 Expo Web 解析 Web JS 与 Web 类型，iOS/Android 解析 RN JS 与 RN 类型，安装树和实际打包模块图能复核平台隔离
+
+### Requirement: 主包发布与旧包归档
+
+发布系统 SHALL 只接受根包名和与根版本匹配的 `v<version>` 标签，并构建和交付双端成品。旧 `@hamster-note/components-native` 源码 SHALL 作为 private 归档保留，README SHALL 指向主包。活动发布 CI MUST 移除旧包发布及 `native-v*` Tag 路径。预发布 SHALL 使用 `beta` dist-tag 或提供已验证的 tarball，MUST 不推进 `latest`。稳定发布 MUST 以三端验收通过为前提，已发布版本 MUST 不覆盖。
+
+#### Scenario: 旧标签与候选发行
+- **WHEN** CI 收到旧原生标签、版本不匹配的标签，或有效的主包 beta 标签
+- **THEN** 旧原生标签和版本不匹配的标签无法发布，有效 beta 只发布双端主包并保持 `latest` 原值

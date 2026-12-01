@@ -671,6 +671,28 @@ MIT，详见 [LICENSE](./LICENSE)。
 
 ## Expo / React Native
 
-Web 的 import、逐组件子路径与 `styles.css` 保持不变；共享数据抽取对应 Web 兼容补丁候选 `0.3.1`。原生采用独立包 `@hamster-note/components-native@0.1.0-beta.0`，首期目标为 Expo SDK57 / RN0.86.3 / React19.2.3 / SVG15.15.4，仅承诺 iOS/Android。原生无需 Web 包或 CSS。
+### Web 与 Expo
 
-原生包仍为未发布候选，真机与发布权限待落实。安装、API映射、局部主题、safeAreaInsets/backgroundRef/focus refs 约定见 [原生文档](packages/components-native/README.md)；Web/Expo共享行为数据与11组验收步骤见 [三端清单](docs/testing/cross-platform-cases.md)。Web示例用 Demo 的 `?validation=1`，Expo示例在 `examples/native/`，使用构建后的tarball接入。原生版本、标签和发布门禁独立于Web，不涉及painting工具栏、PencilKit或HAM-164。
+从 `@hamster-note/components` 根入口或各组件子路径导入。Web 继续使用 React/ReactDOM `^19.0.0`，并导入 `@hamster-note/components/styles.css`。Expo 原生宿主提供 React、React Native 和 `react-native-svg`，无需 ReactDOM 或 CSS。Expo Web 使用 Web 入口。Metro 按平台选择入口，原生 TypeScript 使用 `moduleResolution: "Bundler"` 和 `customConditions: ["react-native"]`。Web 可用 `["browser"]`。
+
+首期支持 iOS、Android，版本窗口为 Expo `>=57.0.31 <58.0.0`、RN `>=0.86.3 <0.87.0`、React `>=19.2.3 <19.3.0`，SVG peer 为 `15.15.4`。示例固定 Expo 57.0.31、RN 0.86.3、React 19.2.3 和 SVG 15.15.4。
+
+当前候选为 `0.4.0-beta.0`。用 `yarn build:package` 构建双端，再运行 `mkdir -p artifacts/native && npm pack --pack-destination artifacts/native`。消费方可运行 `npm install /path/to/hamster-note-components-0.4.0-beta.0.tgz`。旧独立包已 [归档](archive/components-native/README.md)。
+
+| 入口       | 原生 API 与平台差异                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------ |
+| button     | `Pressable`，用 `onPress` 和原生禁用状态。                                                             |
+| icon       | 使用原生 SVG，支持同一图标集合、颜色和大小。装饰图标默认不单独播报。                                   |
+| badge      | 使用 Text，支持 neutral、accent、success、warning、danger。                                            |
+| confirm    | 受控 Confirm 或 `ConfirmProvider` + `useConfirm`，Promise 返回布尔值。最新命令覆盖前一条并取消旧请求。 |
+| dialog     | 原生 Modal，使用系统返回、无障碍退出和可见关闭按钮。可配置遮罩和系统动作。                             |
+| drawer     | 支持四向边缘，关闭方式与 Dialog 一致。拖动、全屏切换由宿主实现。                                       |
+| kbd        | 显示按键或组合，硬件快捷键由宿主处理。                                                                 |
+| loading    | 行内 Loading，或用 `LoadingProvider` + `useLoading` 显示宿主遮罩。调用返回的释放函数，允许重复释放。   |
+| menu       | 触按进入子菜单，返回逐层退出。禁用项不触发，叶子选择关闭整棵菜单。                                     |
+| note-card  | 标题、摘要、元信息与选中语义，提供 `onPress` 时可激活。                                                |
+| popover    | 用原生 View ref 测量，支持安全区和软键盘避让。无有效测量时居中。                                       |
+| text-field | 用 `onChangeText`，支持受控值、非受控值、焦点和错误优先级。                                            |
+| theme      | 原生 Context 继承局部 token。accent 支持预设、`#RRGGBB` 或显式状态色对象。                             |
+
+原生弹层接受 `triggerRef`、`fallbackFocusRef`、`initialFocusRef`。将 ref 绑定当前挂载的原生可聚焦目标，触发器消失时可回退到宿主指定目标。宿主可以随受控开合设置背景无障碍可见性，并给 Popover 传 `safeAreaInsets`。系统输入焦点和读屏焦点分别验收。[三端用例与 Expo 示例](docs/testing/cross-platform-cases.md)

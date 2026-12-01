@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import { Icon, ICON_NAMES } from '../index';
 import { ICON_GEOMETRY } from '../shared/icons';
-import { placePanel } from '../../packages/components-native/src/position';
+import { placePanel } from '../../native/position';
 describe('共享图标与原生定位边界', () => {
   it('全部名称/图元属性与 0.3.0 JSX 基线完全一致', () => {
     const names = Object.keys(baseline);

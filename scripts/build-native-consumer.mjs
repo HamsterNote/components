@@ -1,22 +1,15 @@
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { entries, imports, output as out, useEntries } from './verify-native-consumer.mjs';
 const tool = createRequire(path.resolve('examples/native/package.json'));
 const { getDefaultConfig } = tool('expo/metro-config');
-const out = path.resolve('artifacts/native');
-const { consumer } = JSON.parse(readFileSync(path.join(out, 'consumer-result.json'), 'utf8'));
+const { consumer } = JSON.parse(
+  readFileSync(path.join(out, 'react-native-consumer-result.json'), 'utf8'),
+);
 const nativeRequire = createRequire(path.join(consumer, 'package.json'));
 const Metro = nativeRequire('metro');
-const entries = ['.', 'button', 'icon', 'popover', 'menu', 'text-field', 'theme'];
-writeFileSync(
-  path.join(consumer, 'entries.js'),
-  entries
-    .map(
-      (e, i) =>
-        `import * as Entry${i} from '@hamster-note/components-native${e === '.' ? '' : '/' + e}';`,
-    )
-    .join('\n') + `\nconsole.log(${entries.map((_, i) => `Object.keys(Entry${i})`).join(', ')});\n`,
-);
+writeFileSync(path.join(consumer, 'entries.js'), imports.join('\n') + '\n' + useEntries);
 const results = [];
 for (const platform of ['ios', 'android']) {
   const config = getDefaultConfig(consumer);
@@ -49,4 +42,4 @@ for (const platform of ['ios', 'android']) {
   });
 }
 writeFileSync(path.join(out, 'consumer-bundles.json'), JSON.stringify(results, null, 2));
-console.log('External native consumer: seven entry iOS/Android builds passed');
+console.log(`External native consumer: ${entries.length} entry iOS/Android builds passed`);
