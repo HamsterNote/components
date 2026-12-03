@@ -1,6 +1,6 @@
 {
   "name": "@hamster-note/components",
-  "version": "0.4.0-beta.0",
+  "version": "0.4.0-beta.1",
   "description": "Reusable React components for HamsterNote products.",
   "type": "module",
   "license": "MIT",
