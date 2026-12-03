@@ -142,3 +142,14 @@
   font-size: 12px;
   font-weight: 400;
 }
+
+@media (forced-colors: active) {
+  .hn-toolbar button:is([aria-checked='true'], [aria-pressed='true']) {
+    border: 2px solid Highlight;
+  }
+
+  .hn-toolbar :is(button, input, select):focus-visible,
+  .hn-toolbar-toggle:focus-visible {
+    outline: 2px dashed CanvasText;
+  }
+}
