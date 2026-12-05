@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0-beta.1]
+
+### Added
+
+- Web 样式入口新增编辑器工具栏、菜单与控件状态，颜色继承现有亮暗及主题色 token。
+
 ## [0.4.0-beta.0]
 
 ### Added
