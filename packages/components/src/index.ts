@@ -1,3 +1,5 @@
+import './components/toolbar/toolbar.css';
+
 export type { BadgeProps, BadgeTone } from './components/badge';
 export { Badge } from './components/badge';
 export type { ButtonProps, ButtonSize, ButtonVariant } from './components/button';
