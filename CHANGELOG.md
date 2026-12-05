@@ -5,20 +5,40 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0-beta.0]
 
 ### Added
 
-- **Components Pro**: 新增可独立发布的 `@hamster-note/components-pro`，第一期提供基于基础
-  `Drawer` 与 `Button` 组合的 `CommentDrawer` 评论面板。
-- **Shared Demo**: 同一 Demo 同时展示基础组件库和 Pro 组件库，并覆盖打开评论面板、提交评论与
-  关闭抽屉的完整浏览器流程。
+- 主包根入口和 13 个组件子路径提供 Web 与 React Native 条件导出及对应声明。Web 继续使用既有 CSS，原生使用 Expo/RN/SVG 宿主 peers。
+- 原生覆盖按钮、图标、表单、徽标、按键提示、笔记卡片、加载、菜单、弹层、对话框、抽屉、确认和主题。无有效锚点时居中，按键提示只负责展示，命令式加载与确认通过宿主 Provider。
 
 ### Changed
 
-- **Repository**: 改为 Yarn Workspaces monorepo，基础组件、Pro 组件与 Demo 分别位于
-  `packages/components`、`packages/components-pro` 与 `packages/demo`。
-- **Publishing**: tag 发布流程会分别构建并发布基础组件库和 Pro 组件库。
+- 独立原生包移入 private 归档并退出发布流程。消费者迁移至 `@hamster-note/components`，原生 TypeScript 启用 `react-native` 条件。
+- 候选版由同一 tarball 验证 Web 和 Expo 入口，beta 路由保留 npm `latest`。稳定版需要 Web、iOS 和 Android 验收证据。
+
+## [0.3.0] - 2026-08-06
+
+### Added
+
+- **Menu**: 12-direction placement with configurable submenu inheritance and interactive demo.
+- **Dialog/Drawer**: unified fullscreen icons (`fullscreen`, `fullscreen-exit`) and comment icon.
+- **Drawer**: fullscreen drag interaction (drag title area to enter/exit fullscreen).
+- **Button**: semantic variants (`primary`, `secondary`, `danger`, `warning`, `success`, `info`) with `ghost` boolean prop.
+- **Theme**: `ThemeContext` for programmatic theme access.
+- **Icon**: `comment`, `fullscreen`, `fullscreen-exit` icons added.
+- **Testing**: Vitest unit tests and Playwright e2e tests with visual regression baselines.
+- **CI**: GitHub Pages deployment workflow for demo, Node.js 22 support, CJK font installation for visual tests.
+- **Documentation**: comprehensive README with badges, install, testing, and demo sections; comment permission vocabulary and ADR.
+
+### Changed
+
+- **Menu**: dropdown menus no longer wrap a `Popover` — `Menu` gains an anchored mode (as in v0.2.1-beta.3), now with 12-direction placement and configurable submenu inheritance.
+- **Build**: demo build uses `/components/` base path.
+
+### Fixed
+
+- **Menu**: submenu Escape handling improved, icon count updated.
 
 ## [0.2.1-beta.4] - 2026-07-25
 

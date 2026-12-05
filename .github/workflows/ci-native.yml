@@ -1,0 +1,47 @@
+name: Dual-platform package verification
+on:
+  pull_request:
+    branches: [main, dev]
+permissions:
+  contents: read
+jobs:
+  consumer:
+    runs-on: ubuntu-latest
+    env:
+      MODULE_REPORT_DIR: ../../artifacts/native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+      - run: corepack enable
+      - run: yarn install --frozen-lockfile
+      - run: node --test scripts/release-target.test.mjs
+      - run: yarn test:native
+      - run: yarn build:package
+      - run: |
+          mkdir -p artifacts/native
+          npm pack --json --pack-destination artifacts/native > artifacts/native/pack.json
+          node scripts/verify-package.mjs "artifacts/native/$(jq -er '.[0].filename' artifacts/native/pack.json)"
+      - run: node scripts/verify-web-consumer.mjs
+      - run: node scripts/verify-native-consumer.mjs
+      - working-directory: examples/native
+        run: |
+          npm ci --ignore-scripts
+          npx tsc --noEmit
+          npx tsc -p tsconfig.web.json
+          EXPO_OFFLINE=1 npm run check
+      - run: node scripts/build-native-consumer.mjs
+      - run: npm run bundle
+        working-directory: examples/native
+      - run: CI=false npm run bundle:web
+        working-directory: examples/native
+      - run: node scripts/audit-metro.mjs
+      - run: yarn playwright install --with-deps chromium
+      - run: node scripts/test-expo-web.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: components-package-and-consumer-evidence
+          path: artifacts/native/

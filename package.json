@@ -1,27 +1,213 @@
 {
-  "name": "hamster-note-components-workspace",
-  "version": "0.2.1-beta.4",
-  "private": true,
-  "description": "HamsterNote component libraries and shared demo workspace.",
+  "name": "@hamster-note/components",
+  "version": "0.4.0-beta.0",
+  "description": "Reusable React components for HamsterNote products.",
   "type": "module",
   "license": "MIT",
-  "workspaces": [
-    "packages/*"
+  "files": [
+    "dist",
+    "dist-native"
   ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "browser": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "react-native": {
+        "types": "./dist-native/index.d.ts",
+        "default": "./dist-native/index.js"
+      },
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./button": {
+      "browser": {
+        "types": "./dist/button.d.ts",
+        "default": "./dist/button.js"
+      },
+      "react-native": {
+        "types": "./dist-native/button.d.ts",
+        "default": "./dist-native/button.js"
+      },
+      "types": "./dist/button.d.ts",
+      "import": "./dist/button.js"
+    },
+    "./icon": {
+      "browser": {
+        "types": "./dist/icon.d.ts",
+        "default": "./dist/icon.js"
+      },
+      "react-native": {
+        "types": "./dist-native/icon.d.ts",
+        "default": "./dist-native/icon.js"
+      },
+      "types": "./dist/icon.d.ts",
+      "import": "./dist/icon.js"
+    },
+    "./badge": {
+      "browser": {
+        "types": "./dist/badge.d.ts",
+        "default": "./dist/badge.js"
+      },
+      "react-native": {
+        "types": "./dist-native/badge.d.ts",
+        "default": "./dist-native/badge.js"
+      },
+      "types": "./dist/badge.d.ts",
+      "import": "./dist/badge.js"
+    },
+    "./confirm": {
+      "browser": {
+        "types": "./dist/confirm.d.ts",
+        "default": "./dist/confirm.js"
+      },
+      "react-native": {
+        "types": "./dist-native/confirm.d.ts",
+        "default": "./dist-native/confirm.js"
+      },
+      "types": "./dist/confirm.d.ts",
+      "import": "./dist/confirm.js"
+    },
+    "./dialog": {
+      "browser": {
+        "types": "./dist/dialog.d.ts",
+        "default": "./dist/dialog.js"
+      },
+      "react-native": {
+        "types": "./dist-native/dialog.d.ts",
+        "default": "./dist-native/dialog.js"
+      },
+      "types": "./dist/dialog.d.ts",
+      "import": "./dist/dialog.js"
+    },
+    "./drawer": {
+      "browser": {
+        "types": "./dist/drawer.d.ts",
+        "default": "./dist/drawer.js"
+      },
+      "react-native": {
+        "types": "./dist-native/drawer.d.ts",
+        "default": "./dist-native/drawer.js"
+      },
+      "types": "./dist/drawer.d.ts",
+      "import": "./dist/drawer.js"
+    },
+    "./kbd": {
+      "browser": {
+        "types": "./dist/kbd.d.ts",
+        "default": "./dist/kbd.js"
+      },
+      "react-native": {
+        "types": "./dist-native/kbd.d.ts",
+        "default": "./dist-native/kbd.js"
+      },
+      "types": "./dist/kbd.d.ts",
+      "import": "./dist/kbd.js"
+    },
+    "./loading": {
+      "browser": {
+        "types": "./dist/loading.d.ts",
+        "default": "./dist/loading.js"
+      },
+      "react-native": {
+        "types": "./dist-native/loading.d.ts",
+        "default": "./dist-native/loading.js"
+      },
+      "types": "./dist/loading.d.ts",
+      "import": "./dist/loading.js"
+    },
+    "./menu": {
+      "browser": {
+        "types": "./dist/menu.d.ts",
+        "default": "./dist/menu.js"
+      },
+      "react-native": {
+        "types": "./dist-native/menu.d.ts",
+        "default": "./dist-native/menu.js"
+      },
+      "types": "./dist/menu.d.ts",
+      "import": "./dist/menu.js"
+    },
+    "./note-card": {
+      "browser": {
+        "types": "./dist/note-card.d.ts",
+        "default": "./dist/note-card.js"
+      },
+      "react-native": {
+        "types": "./dist-native/note-card.d.ts",
+        "default": "./dist-native/note-card.js"
+      },
+      "types": "./dist/note-card.d.ts",
+      "import": "./dist/note-card.js"
+    },
+    "./popover": {
+      "browser": {
+        "types": "./dist/popover.d.ts",
+        "default": "./dist/popover.js"
+      },
+      "react-native": {
+        "types": "./dist-native/popover.d.ts",
+        "default": "./dist-native/popover.js"
+      },
+      "types": "./dist/popover.d.ts",
+      "import": "./dist/popover.js"
+    },
+    "./text-field": {
+      "browser": {
+        "types": "./dist/text-field.d.ts",
+        "default": "./dist/text-field.js"
+      },
+      "react-native": {
+        "types": "./dist-native/text-field.d.ts",
+        "default": "./dist-native/text-field.js"
+      },
+      "types": "./dist/text-field.d.ts",
+      "import": "./dist/text-field.js"
+    },
+    "./theme": {
+      "browser": {
+        "types": "./dist/theme.d.ts",
+        "default": "./dist/theme.js"
+      },
+      "react-native": {
+        "types": "./dist-native/theme.d.ts",
+        "default": "./dist-native/theme.js"
+      },
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.js"
+    },
+    "./styles.css": "./dist/hamster-note-components.css"
+  },
   "scripts": {
-    "dev": "yarn workspace @hamster-note/demo dev",
-    "build": "yarn workspace @hamster-note/components build && yarn workspace @hamster-note/components-pro build",
-    "build:demo": "yarn build && yarn workspace @hamster-note/demo build",
-    "preview": "yarn workspace @hamster-note/demo preview",
-    "test": "yarn workspace @hamster-note/components test && yarn workspace @hamster-note/components-pro test",
-    "test:coverage": "yarn workspace @hamster-note/components test:coverage && yarn workspace @hamster-note/components-pro test:coverage",
+    "dev": "vite",
+    "build": "yarn typecheck && vite build --config vite.lib.config.ts",
+    "build:demo": "yarn typecheck && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 9810 --strictPort",
+    "test": "vitest run",
+    "test:native": "node --experimental-strip-types --test native/test/*.test.mjs",
+    "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
-    "typecheck": "tsc --noEmit && yarn workspace @hamster-note/components typecheck && yarn workspace @hamster-note/components-pro typecheck && yarn workspace @hamster-note/demo typecheck",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "yarn typecheck && yarn lint && yarn format:check && yarn test"
+    "check": "yarn typecheck && yarn lint && yarn format:check && yarn test",
+    "build:native": "tsc -p tsconfig.native.json && tsup",
+    "build:package": "yarn build && yarn build:native"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-native": ">=0.86.3 <0.87.0",
+    "react-native-svg": "15.15.4"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -43,6 +229,9 @@
     "prettier": "3.9.5",
     "react": "19.2.7",
     "react-dom": "19.2.7",
+    "react-native": "0.86.3",
+    "react-native-svg": "15.15.4",
+    "tsup": "8.5.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.64.0",
     "vite": "8.1.5",
@@ -52,5 +241,16 @@
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
-  "packageManager": "yarn@1.22.22"
+  "packageManager": "yarn@1.22.22",
+  "peerDependenciesMeta": {
+    "react-dom": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    },
+    "react-native-svg": {
+      "optional": true
+    }
+  }
 }

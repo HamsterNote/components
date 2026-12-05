@@ -1,8 +1,21 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import '@hamster-note/components/styles.css';
-import '@hamster-note/components-pro/styles.css';
+import '../tokens.css';
+import '../components/badge/badge.css';
+import '../components/button/button.css';
+import '../components/confirm/confirm.css';
+import '../components/dialog/dialog.css';
+import '../components/drawer/drawer.css';
+import '../components/icon/icon.css';
+import '../components/kbd/kbd.css';
+import '../components/loading/loading.css';
+import '../components/menu/menu.css';
+import '../components/note-card/note-card.css';
+import '../components/popover/popover.css';
+import '../components/text-field/text-field.css';
+import '../components/theme/theme.css';
+import { CrossPlatformDemo } from './CrossPlatformDemo';
 import { DemoApp } from './DemoApp';
 import './demo.css';
 import './demo-code.css';
@@ -25,6 +38,6 @@ if (!(rootElement instanceof HTMLElement)) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <DemoApp />
+    {new URLSearchParams(location.search).has('validation') ? <CrossPlatformDemo /> : <DemoApp />}
   </StrictMode>,
 );
