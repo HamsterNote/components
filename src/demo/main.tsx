@@ -14,6 +14,7 @@ import '../components/menu/menu.css';
 import '../components/note-card/note-card.css';
 import '../components/popover/popover.css';
 import '../components/text-field/text-field.css';
+import '../components/title-bar/title-bar.css';
 import '../components/theme/theme.css';
 import { CrossPlatformDemo } from './CrossPlatformDemo';
 import { DemoApp } from './DemoApp';
