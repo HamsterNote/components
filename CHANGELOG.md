@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Web 样式入口新增编辑器工具栏、菜单与控件状态，颜色继承现有亮暗及主题色 token。
+- `TitleBar` 提供跨端标题栏、左右动作与溢出菜单，并支持主题 token 与无障碍名称。
 
 ## [0.4.0-beta.0]
 
