@@ -83,6 +83,8 @@ import '@hamster-note/components/styles.css';
 
 - `Button`：primary、danger、warning、success、info、secondary 六种操作层级、三种尺寸，以及可与
   任意层级组合的布尔型 `ghost` 展示属性。
+- `TitleBar`：跨 Web 与 RN 的标题栏。支持主标题、副标题、前置图标、左右动作数组以及由
+  `MenuItem` / `MenuSubmenu` 组成的右侧菜单，动作和菜单入口都强制提供可访问名称。
 - `Icon`：第一期 outline 风格图标集，内置 59 个 24×24 图标（`ICON_NAMES` 导出全部
   名称）；颜色跟随外层 `color`、尺寸跟随 `font-size`，`label` 提供可访问名。
 - `Badge`：neutral、accent、success、warning、danger 五种语义状态。
@@ -123,6 +125,28 @@ import '@hamster-note/components/styles.css';
   `orange` / `pink`，精确下发三件套）或任意 CSS 颜色字符串（hover 与 focusRing 由
   `color-mix` 派生）；`mode` 接受 `'dark'`（默认）/ `'light'`，两轴正交可组合；
   `.hn-theme` 用 `display: contents` 不产生额外盒子，支持嵌套覆盖。
+
+### `TitleBar`
+
+`TitleBar` 的动作使用跨端一致的 props 数组。`label` 是必填的无障碍名称，`icon` 提供图标，
+`text` 提供可见文字。当动作没有 `text` 时，组件会显示 `label`，避免出现不可见的可操作区域。
+菜单默认由组件管理开合，也可以用 `menuOpen` 与 `onMenuOpenChange` 接管状态。
+
+| 属性               | 类型                      | 说明                         |
+| ------------------ | ------------------------- | ---------------------------- |
+| `title`            | `ReactNode`               | 主标题                       |
+| `subtitle`         | `ReactNode`               | 可选副标题                   |
+| `leadingIcon`      | `IconName`                | 可选前置图标                 |
+| `leftActions`      | `TitleBarAction[]`        | 左侧动作，支持 0..n 项       |
+| `rightActions`     | `TitleBarAction[]`        | 右侧动作，支持 0..n 项       |
+| `menu`             | `TitleBarMenu`            | 可选右侧菜单入口及菜单子节点 |
+| `menuOpen`         | `boolean`                 | 受控菜单状态                 |
+| `defaultMenuOpen`  | `boolean`                 | 非受控菜单初始状态           |
+| `onMenuOpenChange` | `(open: boolean) => void` | 菜单开合变化回调             |
+
+`TitleBarAction` 包含必填的 `id` 与 `label`，以及可选的 `icon`、`text`、`onPress` 和 `disabled`。
+`TitleBarMenu` 包含必填的 `label` 与 `children`，`children` 使用 `MenuItem`、`MenuSubmenu`、
+`MenuLabel`、`MenuSeparator` 组合。
 
 ### `Button`
 

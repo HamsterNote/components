@@ -2,6 +2,7 @@ import { Badge, Icon, type ThemeMode } from '../index';
 
 const navigationItems = [
   { href: '#buttons', label: 'Button' },
+  { href: '#title-bars', label: 'TitleBar' },
   { href: '#badges', label: 'Badge' },
   { href: '#fields', label: 'TextField' },
   { href: '#cards', label: 'NoteCard' },

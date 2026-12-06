@@ -8,6 +8,8 @@ import { Drawer, type DrawerPlacement } from '@hamster-note/components/drawer';
 import { Kbd } from '@hamster-note/components/kbd';
 import { Loading, LoadingProvider, useLoading } from '@hamster-note/components/loading';
 import { NoteCard } from '@hamster-note/components/note-card';
+import { MenuItem, MenuSubmenu } from '@hamster-note/components/menu';
+import { TitleBar } from '@hamster-note/components/title-bar';
 import { useTheme } from '@hamster-note/components/theme';
 
 const tones: BadgeTone[] = ['neutral', 'accent', 'success', 'warning', 'danger'];
@@ -27,6 +29,25 @@ function Examples() {
   const { colors } = useTheme();
   return (
     <View style={{ paddingTop: 36, gap: 12 }}>
+      <TitleBar
+        leadingIcon="file"
+        leftActions={[{ id: 'back', icon: 'arrow-left', label: '返回' }]}
+        menu={{
+          children: (
+            <>
+              <MenuItem onPress={() => setSelected((count) => count + 1)}>复制链接</MenuItem>
+              <MenuSubmenu label="更多">
+                <MenuItem onPress={() => setSelected((count) => count + 1)}>归档</MenuItem>
+              </MenuSubmenu>
+            </>
+          ),
+          icon: 'more',
+          label: '更多操作',
+        }}
+        rightActions={[{ id: 'share', icon: 'share', label: '分享' }]}
+        subtitle="跨端示例"
+        title="原生标题栏"
+      />
       <Text accessibilityRole="header" style={{ color: colors.text }}>
         原生组件验收
       </Text>

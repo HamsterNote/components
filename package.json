@@ -171,6 +171,18 @@
       "types": "./dist/text-field.d.ts",
       "import": "./dist/text-field.js"
     },
+    "./title-bar": {
+      "browser": {
+        "types": "./dist/title-bar.d.ts",
+        "default": "./dist/title-bar.js"
+      },
+      "react-native": {
+        "types": "./dist-native/title-bar.d.ts",
+        "default": "./dist-native/title-bar.js"
+      },
+      "types": "./dist/title-bar.d.ts",
+      "import": "./dist/title-bar.js"
+    },
     "./theme": {
       "browser": {
         "types": "./dist/theme.d.ts",

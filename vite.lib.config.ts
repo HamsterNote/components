@@ -29,6 +29,7 @@ export default defineConfig({
         popover: 'src/components/popover/index.ts',
         'text-field': 'src/components/text-field/index.ts',
         theme: 'src/components/theme/index.ts',
+        'title-bar': 'src/components/title-bar/index.ts',
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

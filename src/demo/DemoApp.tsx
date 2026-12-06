@@ -13,6 +13,7 @@ import { LoadingDemo } from './LoadingDemo';
 import { MenuDemo } from './MenuDemo';
 import { PopoverDemo } from './PopoverDemo';
 import { ThemeDemo } from './ThemeDemo';
+import { TitleBarDemo } from './TitleBarDemo';
 
 export function DemoApp() {
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
@@ -63,6 +64,15 @@ export function DemoApp() {
               title="Button"
             >
               <ButtonDemo onFeedback={setFeedback} />
+            </DemoSection>
+
+            <DemoSection
+              description="页面标题、左右动作与带子菜单的溢出入口。"
+              eyebrow="02 / Navigation"
+              id="title-bars"
+              title="TitleBar"
+            >
+              <TitleBarDemo onFeedback={setFeedback} />
             </DemoSection>
 
             <DemoSection

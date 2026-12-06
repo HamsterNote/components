@@ -4,6 +4,7 @@ import { disableStickyDemoChrome, prepareVisualPage } from './visual-helpers';
 
 const componentSections = [
   ['buttons', 'Button'],
+  ['title-bars', 'TitleBar'],
   ['badges', 'Badge'],
   ['fields', 'TextField'],
   ['cards', 'NoteCard'],
