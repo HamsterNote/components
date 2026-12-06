@@ -100,8 +100,13 @@
       padding-inline: 0;
     }
 
-    .hn-title-bar__action-text {
+    .hn-title-bar__action:has(.hn-icon) .hn-title-bar__action-text {
       display: none;
+    }
+
+    .hn-title-bar__action:not(:has(.hn-icon)) {
+      flex-basis: auto;
+      padding-inline: var(--hn-spacing-sm, 8px);
     }
   }
 
