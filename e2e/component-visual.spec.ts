@@ -4,6 +4,7 @@ import { disableStickyDemoChrome, prepareVisualPage } from './visual-helpers';
 
 const componentSections = [
   ['buttons', 'Button'],
+  ['title-bars', 'TitleBar'],
   ['badges', 'Badge'],
   ['fields', 'TextField'],
   ['cards', 'NoteCard'],
@@ -27,6 +28,13 @@ for (const [sectionId, componentName] of componentSections) {
     page,
   }) => {
     await disableStickyDemoChrome(page);
+    if (sectionId === 'title-bars') {
+      const titleBar = page.locator('#title-bars .hn-title-bar');
+      await expect(titleBar).toHaveCSS('display', 'grid');
+      const titleBarBox = await titleBar.boundingBox();
+      expect(titleBarBox).not.toBeNull();
+      expect(titleBarBox?.height ?? Infinity).toBeLessThan(80);
+    }
     const screenshotOptions = sectionId === 'icons' ? { maxDiffPixels: 20 } : undefined;
     await expect(page.locator(`#${sectionId}`)).toHaveScreenshot(
       `${sectionId}-section.png`,

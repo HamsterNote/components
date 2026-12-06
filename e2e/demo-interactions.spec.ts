@@ -6,9 +6,9 @@ test.beforeEach(async ({ page }) => {
 
 test('Given 组件工作台, When 首次打开, Then 展示全部公共组件章节', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('为笔记体验打造');
-  await expect(page.locator('main > section')).toHaveCount(14);
+  await expect(page.locator('main > section')).toHaveCount(15);
   await expect(page.getByRole('navigation', { name: '组件导航' }).getByRole('link')).toHaveCount(
-    13,
+    14,
   );
   await expect(page.getByRole('status').first()).toContainText('等待交互');
 });
@@ -51,6 +51,34 @@ test('Given 两张笔记卡, When 选择研究摘要, Then pressed 状态与反�
   await expect(planning).toHaveAttribute('aria-pressed', 'false');
   await expect(research).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('status').first()).toContainText('已选择「用户研究摘要」');
+});
+
+test('Given TitleBar 展示区, When 打开并选择溢出菜单, Then 菜单关闭且反馈更新', async ({
+  page,
+}) => {
+  const titleBarSection = page.locator('#title-bars');
+  await expect(titleBarSection.getByRole('heading', { name: '第三季度产品规划' })).toBeVisible();
+
+  await titleBarSection.getByRole('button', { name: '更多操作' }).click();
+  const menu = page.getByRole('menu', { name: '更多操作' });
+  await expect(menu).toBeVisible();
+
+  await menu.getByRole('menuitem', { name: '收藏' }).click();
+
+  await expect(menu).toHaveCount(0);
+  await expect(page.getByRole('status').first()).toContainText('已收藏笔记');
+});
+
+test('Given TitleBar 溢出菜单已打开, When 按 Escape, Then 菜单关闭', async ({ page }) => {
+  const titleBarSection = page.locator('#title-bars');
+  const trigger = titleBarSection.getByRole('button', { name: '更多操作' });
+  await trigger.click();
+  await expect(page.getByRole('menu', { name: '更多操作' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByRole('menu', { name: '更多操作' })).toHaveCount(0);
+  await expect(trigger).toBeFocused();
 });
 
 test('Given 编辑菜单关闭, When 打开并选择复制, Then 菜单关闭且反馈更新', async ({ page }) => {

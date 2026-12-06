@@ -13,6 +13,7 @@ import { NoteCard } from '@hamster-note/components/note-card';
 import { Popover } from '@hamster-note/components/popover';
 import { TextField } from '@hamster-note/components/text-field';
 import { ThemeProvider } from '@hamster-note/components/theme';
+import { TitleBar } from '@hamster-note/components/title-bar';
 import '@hamster-note/components/styles.css';
 import data from '../../fixtures/cross-platform.json';
 
@@ -34,6 +35,18 @@ export default function App() {
         }}
       >
         <h1>Expo Web 组件验收</h1>
+        <TitleBar
+          leadingIcon="file"
+          leftActions={[{ id: 'back', icon: 'arrow-left', label: '返回' }]}
+          menu={{
+            children: <MenuItem onClick={() => setSelected((n) => n + 1)}>复制链接</MenuItem>,
+            icon: 'more',
+            label: '更多操作',
+          }}
+          rightActions={[{ id: 'share', icon: 'share', label: '分享' }]}
+          subtitle="跨端示例"
+          title="原生标题栏"
+        />
         <Button disabled={disabled} onClick={() => setCount((n) => n + 1)}>
           B01 激活
         </Button>

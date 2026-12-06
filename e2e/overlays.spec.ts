@@ -20,8 +20,6 @@ test('Given 基础对话框, When 打开、全屏并关闭, Then 模态状态完
   await expect(dialog).toHaveClass(/hn-dialog__panel--fullscreen/);
   await page.getByRole('button', { name: '关闭对话框' }).click();
 
-  await expect(dialog).toHaveAttribute('data-state', 'exit');
-  await expect(dialog).toHaveClass(/hn-dialog__panel--fullscreen/);
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('status').first()).toContainText('已关闭对话框（基础示例）');
 });

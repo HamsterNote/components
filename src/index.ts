@@ -45,6 +45,13 @@ export { Popover, PopoverSeparator } from './components/popover';
 export type { TextFieldProps } from './components/text-field';
 export { TextField } from './components/text-field';
 export type {
+  TitleBarAction,
+  TitleBarMenu,
+  TitleBarProps,
+  WebTitleBarProps,
+} from './components/title-bar';
+export { TitleBar } from './components/title-bar';
+export type {
   ThemeAccent,
   ThemeAccentPreset,
   ThemeMode,
