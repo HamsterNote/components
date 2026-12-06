@@ -90,12 +90,18 @@
 
   @media (max-width: 640px) {
     .hn-title-bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
       gap: var(--hn-spacing-sm, 8px);
       padding-inline: var(--hn-spacing-sm, 8px);
     }
 
+    .hn-title-bar__action {
+      flex: 0 0 40px;
+      padding-inline: 0;
+    }
+
     .hn-title-bar__action-text {
-      max-width: 7em;
+      display: none;
     }
   }
 

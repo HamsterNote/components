@@ -1,9 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { disableStickyDemoChrome, prepareVisualPage } from './visual-helpers';
 
 const mobileComponentSections = [
   'buttons',
+  'title-bars',
   'badges',
   'fields',
   'cards',
@@ -17,6 +18,31 @@ const mobileComponentSections = [
   'confirms',
   'themes',
 ] as const;
+
+async function expectTitleBarFits(page: Page): Promise<void> {
+  const titleBar = page.locator('#title-bars .hn-title-bar');
+  await expect(titleBar).toHaveCSS('display', 'grid');
+  const metrics = await titleBar.evaluate((element) => {
+    const title = element.querySelector<HTMLElement>('.hn-title-bar__title');
+    if (title === null) {
+      throw new Error('TitleBar title element is missing.');
+    }
+    const titleRect = title.getBoundingClientRect();
+    const overlaps = [...element.querySelectorAll<HTMLElement>('.hn-title-bar__action')].map(
+      (action) => {
+        const actionRect = action.getBoundingClientRect();
+        return Math.max(
+          0,
+          Math.min(actionRect.right, titleRect.right) - Math.max(actionRect.left, titleRect.left),
+        );
+      },
+    );
+    return { clientWidth: element.clientWidth, overlaps, scrollWidth: element.scrollWidth };
+  });
+
+  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
+  expect(metrics.overlaps).toEqual(metrics.overlaps.map(() => 0));
+}
 
 test.describe('浅色桌面视觉回归', () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
@@ -46,6 +72,10 @@ test.describe('移动端视觉回归', () => {
       await prepareVisualPage(page);
       await disableStickyDemoChrome(page);
 
+      if (sectionId === 'title-bars') {
+        await expectTitleBarFits(page);
+      }
+
       const screenshotOptions = sectionId === 'icons' ? { maxDiffPixels: 20 } : undefined;
       await expect(page.locator(`#${sectionId}`)).toHaveScreenshot(
         `mobile-${sectionId}-section.png`,
@@ -53,6 +83,17 @@ test.describe('移动端视觉回归', () => {
       );
     });
   }
+
+  test.describe('360px TitleBar 布局守卫', () => {
+    test.use({ viewport: { width: 360, height: 844 } });
+
+    test('Given 360px TitleBar, When 渲染, Then 动作不覆盖标题且内容不横向溢出', async ({
+      page,
+    }) => {
+      await prepareVisualPage(page);
+      await expectTitleBarFits(page);
+    });
+  });
 
   test('Given 390px 普通 Dialog 已打开, When 截取视口, Then 移动端模态布局不漂移', async ({
     page,
