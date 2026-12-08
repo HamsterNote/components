@@ -94,6 +94,9 @@ function MenuTrigger({
 
 export function TitleBar({
   title,
+  left,
+  center,
+  right,
   subtitle,
   leadingIcon,
   leftActions = [],
@@ -109,6 +112,7 @@ export function TitleBar({
   const menuTriggerRef = useRef<View>(null);
   const isMenuControlled = menuOpen !== undefined;
   const isMenuOpen = menuOpen ?? uncontrolledMenuOpen;
+  const shouldRenderMenu = right === undefined && menu !== undefined;
 
   const setMenuOpen = (nextOpen: boolean) => {
     if (!isMenuControlled) {
@@ -142,9 +146,9 @@ export function TitleBar({
           gap: theme.spacing.buttonGap,
         }}
       >
-        {leftActions.map((action) => (
-          <ActionButton action={action} key={action.id} />
-        ))}
+        {left !== undefined
+          ? left
+          : leftActions.map((action) => <ActionButton action={action} key={action.id} />)}
       </View>
       <View
         style={{
@@ -154,33 +158,39 @@ export function TitleBar({
           gap: theme.spacing.buttonGap,
         }}
       >
-        {leadingIcon !== undefined ? <Icon name={leadingIcon} size={20} /> : null}
-        <View style={{ flexShrink: 1 }}>
-          <Text
-            accessibilityRole="header"
-            numberOfLines={1}
-            style={{
-              color: theme.colors.text,
-              fontSize: theme.fontSize.large,
-              fontWeight: '600',
-              textAlign: 'center',
-            }}
-          >
-            {title}
-          </Text>
-          {subtitle !== undefined ? (
-            <Text
-              numberOfLines={1}
-              style={{
-                color: theme.colors.textMuted,
-                fontSize: theme.fontSize.small,
-                textAlign: 'center',
-              }}
-            >
-              {subtitle}
-            </Text>
-          ) : null}
-        </View>
+        {center !== undefined ? (
+          center
+        ) : (
+          <>
+            {leadingIcon !== undefined ? <Icon name={leadingIcon} size={20} /> : null}
+            <View style={{ flexShrink: 1 }}>
+              <Text
+                accessibilityRole="header"
+                numberOfLines={1}
+                style={{
+                  color: theme.colors.text,
+                  fontSize: theme.fontSize.large,
+                  fontWeight: '600',
+                  textAlign: 'center',
+                }}
+              >
+                {title}
+              </Text>
+              {subtitle !== undefined ? (
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: theme.colors.textMuted,
+                    fontSize: theme.fontSize.small,
+                    textAlign: 'center',
+                  }}
+                >
+                  {subtitle}
+                </Text>
+              ) : null}
+            </View>
+          </>
+        )}
       </View>
       <View
         style={{
@@ -191,19 +201,25 @@ export function TitleBar({
           justifyContent: 'flex-end',
         }}
       >
-        {rightActions.map((action) => (
-          <ActionButton action={action} key={action.id} />
-        ))}
-        {menu !== undefined ? (
-          <MenuTrigger
-            menu={menu}
-            onPress={() => setMenuOpen(!isMenuOpen)}
-            open={isMenuOpen}
-            triggerRef={menuTriggerRef}
-          />
-        ) : null}
+        {right !== undefined ? (
+          right
+        ) : (
+          <>
+            {rightActions.map((action) => (
+              <ActionButton action={action} key={action.id} />
+            ))}
+            {shouldRenderMenu ? (
+              <MenuTrigger
+                menu={menu}
+                onPress={() => setMenuOpen(!isMenuOpen)}
+                open={isMenuOpen}
+                triggerRef={menuTriggerRef}
+              />
+            ) : null}
+          </>
+        )}
       </View>
-      {menu !== undefined ? (
+      {shouldRenderMenu ? (
         <Menu
           accessibilityLabel={menu.label}
           anchorRef={menuTriggerRef}

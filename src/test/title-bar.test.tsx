@@ -4,6 +4,33 @@ import { describe, expect, it, vi } from 'vitest';
 import { MenuItem, MenuSubmenu, TitleBar, ThemeProvider } from '../index';
 
 describe('TitleBar', () => {
+  it('Given 三个自定义槽位, When 渲染, Then 任意节点按顺序出现且覆盖旧动作 API', () => {
+    render(
+      <TitleBar
+        center={<span data-testid="custom-center">自定义标题</span>}
+        left={<button aria-label="返回">返回</button>}
+        leftActions={[{ id: 'legacy-left', label: '旧左侧' }]}
+        menu={{ children: <MenuItem>旧菜单项</MenuItem>, label: '旧菜单' }}
+        right={
+          <>
+            <button aria-label="分享">分享</button>
+            <button aria-label="保存">保存</button>
+          </>
+        }
+        rightActions={[{ id: 'legacy-right', label: '旧右侧' }]}
+        title="旧标题"
+      />,
+    );
+
+    expect(screen.getByTestId('custom-center')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '返回' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '分享' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '保存' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '旧左侧' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '旧右侧' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '旧菜单' })).not.toBeInTheDocument();
+  });
+
   it('Given 标题栏槽位, When 渲染, Then 标题、副标题、图标和多组动作均可用', () => {
     render(
       <TitleBar

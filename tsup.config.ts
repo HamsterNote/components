@@ -2,7 +2,7 @@ import { defineConfig } from 'tsup';
 
 export default defineConfig({
   entry: [
-    'native/{index,button,icon,badge,confirm,dialog,drawer,kbd,loading,menu,note-card,popover,text-field,theme,title-bar}.tsx',
+    'native/{index,button,icon,badge,confirm,dialog,drawer,kbd,layout,loading,menu,note-card,popover,text-field,theme,title-bar}.tsx',
   ],
   format: ['esm'],
   dts: { compilerOptions: { ignoreDeprecations: '6.0' } },

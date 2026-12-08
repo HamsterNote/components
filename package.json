@@ -123,6 +123,18 @@
       "types": "./dist/loading.d.ts",
       "import": "./dist/loading.js"
     },
+    "./layout": {
+      "browser": {
+        "types": "./dist/layout.d.ts",
+        "default": "./dist/layout.js"
+      },
+      "react-native": {
+        "types": "./dist-native/layout.d.ts",
+        "default": "./dist-native/layout.js"
+      },
+      "types": "./dist/layout.d.ts",
+      "import": "./dist/layout.js"
+    },
     "./menu": {
       "browser": {
         "types": "./dist/menu.d.ts",

@@ -2,6 +2,7 @@ export * from './button';
 export * from './icon';
 export * from './text-field';
 export * from './title-bar';
+export * from './layout';
 export * from './popover';
 export * from './menu';
 export * from './theme';

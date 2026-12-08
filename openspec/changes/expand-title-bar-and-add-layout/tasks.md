@@ -2,16 +2,16 @@
 
 ## 1. 组件包 API 与实现
 
-- [ ] 1.1 扩展共享 TitleBar 类型并实现 `left`、`center`、`right` 三槽位优先级，保留 `leftActions`、`rightActions`、`menu` 兼容行为；用 TitleBar 单元测试验证单一 icon 返回键、右侧多按钮和旧 actions 调用
-- [ ] 1.2 同步 Web 与 Native TitleBar 的槽位语义、可访问名称、禁用状态和菜单行为；运行组件包类型检查与现有 Web/Native 测试确认双端入口可编译
-- [ ] 1.3 新增 Layout 的 Web/Native 类型、入口和三种结构；验证缺少 header/footer 时无空占位且 content 占据剩余空间
-- [ ] 1.4 编写 Layout CSS 和 Native 样式，覆盖 safe-area CSS 变量兜底、透明覆盖层、滚动层级、窄屏和分屏收缩；用 DOM 计算样式、滚动位置和溢出断言验证
-- [ ] 1.5 扩展 Demo 至至少四组标题栏/Layout 案例，覆盖三槽位混插、单一 icon 返回键、无双侧按钮、带底栏和无底栏；运行 Demo E2E 确认各案例可见
+- [x] 1.1 扩展共享 TitleBar 类型并实现 `left`、`center`、`right` 三槽位优先级，保留 `leftActions`、`rightActions`、`menu` 兼容行为；用 TitleBar 单元测试验证单一 icon 返回键、右侧多按钮和旧 actions 调用
+- [x] 1.2 同步 Web 与 Native TitleBar 的槽位语义、可访问名称、禁用状态和菜单行为；运行组件包类型检查与现有 Web/Native 测试确认双端入口可编译
+- [x] 1.3 新增 Layout 的 Web/Native 类型、入口和三种结构；验证缺少 header/footer 时无空占位且 content 占据剩余空间
+- [x] 1.4 编写 Layout CSS 和 Native 样式，覆盖 safe-area CSS 变量兜底、透明覆盖层、滚动层级、窄屏和分屏收缩；用 DOM 计算样式、滚动位置和溢出断言验证
+- [x] 1.5 扩展 Demo 至至少四组标题栏/Layout 案例，覆盖三槽位混插、单一 icon 返回键、无双侧按钮、带底栏和无底栏；运行 Demo E2E 确认各案例可见
 
 ## 2. 组件包质量检查与发版
 
-- [ ] 2.1 增加 Chromium 冒烟用例，逐条验证三槽位、三种 Layout、safe area、透明滚动穿透、窄视口/横向尺寸/折叠屏媒体查询；运行 `yarn test:e2e`
-- [ ] 2.2 运行 `yarn typecheck`、`yarn test`、`yarn build` 和 `yarn build:native`，确认根入口、`./title-bar`、`./layout` 的类型与平台条件解析
+- [x] 2.1 增加 Chromium 冒烟用例，逐条验证三槽位、三种 Layout、safe area、透明滚动穿透、窄视口/横向尺寸/折叠屏媒体查询；运行 `yarn test:e2e`
+- [x] 2.2 运行 `yarn typecheck`、`yarn test`、`yarn build` 和 `yarn build:native`，确认根入口、`./title-bar`、`./layout` 的类型与平台条件解析
 - [ ] 2.3 按 package-compatibility 既有发布规则生成并发布 beta 候选，记录版本、源提交、tarball 或 registry 版本和 dist-tag 原始输出，作为 WebBase 集成输入
 
 ## 3. WebBase 替换

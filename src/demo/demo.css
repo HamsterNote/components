@@ -277,6 +277,54 @@ nav a:focus-visible {
   align-items: baseline;
 }
 
+.title-bar-demo {
+  display: grid;
+  gap: 18px;
+}
+
+.title-bar-demo__case {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title-bar-demo__case .hn-layout {
+  height: 180px;
+  border: 1px solid var(--hn-color-border);
+}
+
+.title-bar-demo__case .hn-title-bar {
+  min-height: 48px;
+}
+
+.title-bar-demo__case button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--hn-color-border);
+  border-radius: var(--hn-radius-md);
+  background: transparent;
+  color: inherit;
+}
+
+.title-bar-demo__content,
+.title-bar-demo__footer {
+  padding: 16px;
+}
+
+.title-bar-demo__content {
+  min-height: 240px;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 14px,
+    color-mix(in srgb, var(--hn-color-text) 5%, transparent) 14px 15px
+  );
+}
+
+.title-bar-demo__footer {
+  border-top: 1px solid var(--hn-color-border);
+  background: color-mix(in srgb, var(--hn-color-surface) 90%, var(--hn-color-text));
+}
+
 .field-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
