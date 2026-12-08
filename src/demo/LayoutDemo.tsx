@@ -64,6 +64,24 @@ export function LayoutDemo({ onFeedback }: LayoutDemoProps) {
           title="仅返回键"
         />
       </div>
+      <div className="title-bar-demo__case" data-layout-case="legacy-actions">
+        <p className="stage-label">旧版操作按钮</p>
+        <TitleBar
+          leftActions={[{ id: 'back', label: 'Back', icon: 'arrow-left' }]}
+          rightActions={[
+            { id: 'download', label: 'Download for offline reading' },
+            {
+              id: 'save',
+              label: 'Save',
+              icon: 'save',
+              onPress: () => {
+                onFeedback('Notes 已保存');
+              },
+            },
+          ]}
+          title="Notes"
+        />
+      </div>
       <div className="title-bar-demo__case" data-layout-case="header-content-footer">
         <p className="stage-label">标题栏 + 内容 + 底栏</p>
         <Layout

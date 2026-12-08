@@ -1,7 +1,7 @@
 @layer hamster-note.components {
   .hn-title-bar {
     display: grid;
-    grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, max-content) minmax(min-content, 1fr);
     align-items: center;
     gap: var(--hn-spacing-md, 12px);
     min-height: 56px;
@@ -68,6 +68,7 @@
 
   .hn-title-bar__action {
     display: inline-flex;
+    flex-shrink: 1;
     align-items: center;
     justify-content: center;
     gap: var(--hn-spacing-xs, 6px);
@@ -96,9 +97,13 @@
   }
 
   .hn-title-bar__action-text {
+    display: -webkit-box;
+    min-width: 0;
     overflow: hidden;
+    overflow-wrap: anywhere;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
   }
 
   @media (max-width: 640px) {
@@ -119,6 +124,8 @@
 
     .hn-title-bar__action:not(:has(.hn-icon)) {
       flex-basis: auto;
+      flex-shrink: 1;
+      min-width: 44px;
       padding-inline: var(--hn-spacing-sm, 8px);
     }
   }

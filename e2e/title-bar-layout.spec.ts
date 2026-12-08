@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 test('TitleBar 三槽位和旧 actions 同时覆盖', async ({ page }) => {
   const section = page.locator('#layouts');
-  await expect(section.locator('[data-layout-case]')).toHaveCount(5);
+  await expect(section.locator('[data-layout-case]')).toHaveCount(6);
   await expect(section.locator('[data-layout-case="mixed-slots"]')).toContainText('三槽位标题');
   await expect(section.getByRole('button', { name: '返回笔记列表' }).first()).toBeVisible();
   await expect(section.getByRole('button', { name: '分享笔记' }).first()).toBeVisible();
@@ -162,6 +162,47 @@ test('TitleBar 在宽视口的 300px 分栏中截断长标题并保留两侧按�
   await expect(pane.locator('.hn-title-bar__center')).toHaveCSS('text-overflow', 'ellipsis');
   await pane.getByRole('button', { name: '保存笔记' }).click();
   await expect(page.locator('.hero__status')).toContainText('笔记已保存');
+});
+
+test('TitleBar 旧操作在 300px 分栏内截断长标签且 Save 可点击', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  const pane = page.locator('[data-layout-case="legacy-actions"]');
+  await pane.evaluate((element: HTMLElement) => {
+    element.style.width = '300px';
+    element.style.overflow = 'hidden';
+  });
+  const saveButton = pane.getByRole('button', { name: 'Save', exact: true });
+  const downloadLabel = pane
+    .getByRole('button', { name: 'Download for offline reading' })
+    .locator('.hn-title-bar__action-text');
+  const { clientWidth, scrollWidth } = await pane.evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+  }));
+  const paneBox = await pane.boundingBox();
+  const saveBox = await saveButton.boundingBox();
+  if (paneBox === null || saveBox === null) throw new Error('Expected pane and Save button boxes');
+  const saveLeft = saveBox.x - paneBox.x;
+  const saveRight = saveLeft + saveBox.width;
+  const geometry = `scrollWidth=${String(scrollWidth)}px, clientWidth=${String(clientWidth)}px, Save=[${saveLeft.toFixed(1)}, ${saveRight.toFixed(1)}]px`;
+  await test.info().attach('TitleBar geometry', { body: geometry, contentType: 'text/plain' });
+
+  expect(clientWidth).toBe(300);
+  expect(scrollWidth, geometry).toBeLessThanOrEqual(clientWidth);
+  await expect(pane.getByRole('heading', { name: 'Notes' })).toBeVisible();
+  expect(saveLeft, geometry).toBeGreaterThanOrEqual(0);
+  expect(saveRight, geometry).toBeLessThanOrEqual(paneBox.width);
+  expect(saveBox.width).toBeGreaterThanOrEqual(40);
+  expect(saveBox.y).toBeGreaterThanOrEqual(paneBox.y);
+  expect(saveBox.y + saveBox.height).toBeLessThanOrEqual(paneBox.y + paneBox.height);
+  await expect(downloadLabel).toHaveCSS('text-overflow', 'ellipsis');
+  expect(
+    await downloadLabel.evaluate(
+      (label) => label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight,
+    ),
+  ).toBe(true);
+  await saveButton.click();
+  await expect(page.locator('.hero__status')).toContainText('Notes 已保存');
 });
 
 test('Layout 在窄视口和横向尺寸下不横向溢出', async ({ page }) => {
