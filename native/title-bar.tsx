@@ -1,4 +1,13 @@
-import { useRef, useState, type RefObject } from 'react';
+import {
+  Children,
+  Fragment,
+  cloneElement,
+  isValidElement,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Icon } from './icon';
@@ -10,6 +19,18 @@ export type { TitleBarAction, TitleBarMenu, TitleBarProps } from '../src/shared/
 
 export interface NativeTitleBarProps extends TitleBarProps {
   style?: StyleProp<ViewStyle>;
+}
+
+function renderSlot(children: ReactNode, color: string): ReactNode {
+  return Children.map(children, (child) => {
+    if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') {
+      return <Text style={{ color }}>{child}</Text>;
+    }
+    if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
+      return cloneElement(child, {}, renderSlot(child.props.children, color));
+    }
+    return child;
+  });
 }
 
 function ActionContent({ action }: { action: TitleBarAction }) {
@@ -147,7 +168,7 @@ export function TitleBar({
         }}
       >
         {left !== undefined
-          ? left
+          ? renderSlot(left, theme.colors.text)
           : leftActions.map((action) => <ActionButton action={action} key={action.id} />)}
       </View>
       <View
@@ -159,7 +180,7 @@ export function TitleBar({
         }}
       >
         {center !== undefined ? (
-          center
+          renderSlot(center, theme.colors.text)
         ) : (
           <>
             {leadingIcon !== undefined ? <Icon name={leadingIcon} size={20} /> : null}
@@ -202,7 +223,7 @@ export function TitleBar({
         }}
       >
         {right !== undefined ? (
-          right
+          renderSlot(right, theme.colors.text)
         ) : (
           <>
             {rightActions.map((action) => (

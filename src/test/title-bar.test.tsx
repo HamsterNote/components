@@ -135,4 +135,31 @@ describe('TitleBar', () => {
       'light',
     );
   });
+
+  it.each([false, true])('隐藏菜单不拦截全局事件（首帧显示菜单 %s）', (startWithMenu) => {
+    const onMenuOpenChange = vi.fn();
+    const props = {
+      title: '主标题',
+      menu: { children: <MenuItem>复制</MenuItem>, label: '更多操作' },
+      menuOpen: true,
+      onMenuOpenChange,
+    };
+    const right = <button type="button">自定义操作</button>;
+    const { rerender } = render(<TitleBar {...props} right={startWithMenu ? undefined : right} />);
+
+    if (startWithMenu) {
+      expect(screen.getByRole('menu', { name: '更多操作' })).toBeVisible();
+      fireEvent.pointerDown(document.body);
+      expect(onMenuOpenChange).toHaveBeenCalledWith(false);
+      onMenuOpenChange.mockClear();
+      rerender(<TitleBar {...props} right={right} />);
+    }
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    fireEvent(screen.getByRole('button', { name: '自定义操作' }), escape);
+    expect(escape.defaultPrevented).toBe(false);
+    fireEvent.pointerDown(document.body);
+    expect(onMenuOpenChange).not.toHaveBeenCalled();
+  });
 });

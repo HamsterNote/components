@@ -1,7 +1,7 @@
 @layer hamster-note.components {
   .hn-title-bar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
     align-items: center;
     gap: var(--hn-spacing-md, 12px);
     min-height: 56px;
@@ -22,7 +22,7 @@
 
   .hn-title-bar__leading > *,
   .hn-title-bar__trailing > * {
-    min-width: 0;
+    flex-shrink: 0;
   }
 
   .hn-title-bar__trailing {
@@ -32,6 +32,13 @@
   .hn-title-bar__title-group {
     min-width: 0;
     justify-content: center;
+  }
+
+  .hn-title-bar__center {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .hn-title-bar__titles {

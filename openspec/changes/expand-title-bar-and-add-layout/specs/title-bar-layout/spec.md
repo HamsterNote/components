@@ -37,12 +37,18 @@ Layout SHALL 支持标题栏加内容、标题栏加内容加底栏、内容加�
 #### Scenario: safe area
 
 - **WHEN** 浏览器支持 `env(safe-area-inset-*)` 或仅提供 CSS 变量兜底值
-- **THEN** 顶部、底部及横向安全区域应用到对应区域，注入 `--app-safe-area-top`、`--app-safe-area-bottom` 等变量时可由计算样式断言，内容不会被安全区域遮挡
+- **THEN** 顶部、底部及横向安全区域应用到对应区域。有栏位的边使用包含安全区的栏位高度，缺少栏位的边由内容区直接应用安全区。注入 `--app-safe-area-top`、`--app-safe-area-bottom` 等变量时可由计算样式和几何位置断言
 
 #### Scenario: 透明滚动穿透
 
 - **WHEN** 内容区域滚动经过透明标题栏或底栏下方
 - **THEN** 标题栏和底栏保持在对应边缘，内容 DOM 位于其覆盖层下且滚动后仍可通过透明区域观察到，交互控件保持可操作
+
+#### Scenario: Native 滚动覆盖和安全区
+
+- **WHEN** Native 使用方提供标题栏或底栏，也可以通过可选的 `insets` 传入宿主安全区
+- **THEN** Native Layout SHALL 用 `ScrollView` 渲染内容，栏位以透明背景绝对覆盖滚动区，使用 `pointerEvents="box-none"` 保持栏内控件可操作，内容首尾的 padding 取包含对应 inset 的实测栏高。缺少栏位时直接使用该边的 inset
+- **AND** 未提供 `insets` 时使用 RN 核心 `SafeAreaView`。Android 上核心 `SafeAreaView` 使用普通 `View` 行为，真实 inset 由宿主提供
 
 #### Scenario: 窄视口和分屏
 

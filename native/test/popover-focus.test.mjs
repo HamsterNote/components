@@ -31,6 +31,7 @@ function harness(platform = 'android') {
   let layout;
   const presses = new Map();
   const hosts = new Map();
+  const nativeHosts = new Map();
   const previousRaf = globalThis.requestAnimationFrame;
   const previousCancel = globalThis.cancelAnimationFrame;
   globalThis.requestAnimationFrame = (callback) => {
@@ -40,6 +41,7 @@ function harness(platform = 'android') {
   globalThis.cancelAnimationFrame = (id) => frames.delete(id);
 
   const Host = React.forwardRef(function NativeHost(props, ref) {
+    const element = React.useRef(null);
     React.useImperativeHandle(ref, () => ({ handle: 100, setNativeProps() {} }), []);
     if (props.onLayout) layout = props.onLayout;
     React.useLayoutEffect(() => {
@@ -49,8 +51,20 @@ function harness(platform = 'android') {
         hosts.delete(props.testID);
       };
     }, [props]);
-    return React.createElement(React.Fragment, null, props.children);
+    React.useLayoutEffect(() => {
+      const node = element.current;
+      nativeHosts.set(node, props);
+      return () => {
+        nativeHosts.delete(node);
+      };
+    }, [props]);
+    return React.createElement(
+      'span',
+      { 'data-native-host': props.nativeType ?? 'View', ref: element },
+      props.children,
+    );
   });
+  const nativeHost = (nativeType) => (props) => React.createElement(Host, { ...props, nativeType });
   const native = {
     AccessibilityInfo: {
       setAccessibilityFocus: (handle) => focus.push(handle),
@@ -91,11 +105,12 @@ function harness(platform = 'android') {
       }, [label, props]);
       return React.createElement(Host, { ...props, ref });
     }),
-    ScrollView: Host,
-    Text: Host,
+    SafeAreaView: nativeHost('SafeAreaView'),
+    ScrollView: nativeHost('ScrollView'),
+    Text: nativeHost('Text'),
     TextInput: Host,
     View: Host,
-    StyleSheet: { absoluteFill: {} },
+    StyleSheet: { absoluteFill: {}, create: (styles) => styles },
     useWindowDimensions: () => ({ width: 400, height: 800 }),
   };
   const cache = new Map();
@@ -194,6 +209,8 @@ function harness(platform = 'android') {
     unmount,
     load,
     hosts,
+    container,
+    nativeHosts,
     modal: () => modal,
     renderElement: (element) => React.act(() => root.render(element)),
     requestClose: () => React.act(() => modal.onRequestClose()),
@@ -514,6 +531,112 @@ test('badges, key sequences and note cards expose distinct states and activation
   assert.equal(active.accessibilityState.selected, true);
   active.onPress();
   assert.equal(pressed, 1);
+});
+
+test('title bar wraps strings and numbers in each native slot, including arrays and fragments', () => {
+  const h = harness();
+  const { TitleBar } = h.load('title-bar.tsx');
+  for (const values of [
+    ['返回', '笔记', '保存'],
+    [
+      ['返回', [1]],
+      ['笔记', React.createElement(React.Fragment, { key: 'fragment' }, 2)],
+      ['保存', 3],
+    ],
+  ]) {
+    h.renderElement(
+      React.createElement(TitleBar, {
+        title: '旧标题',
+        left: values[0],
+        center: values[1],
+        right: values[2],
+      }),
+    );
+    const texts = [...h.container.querySelectorAll('[data-native-host="Text"]')];
+    assert.deepEqual(
+      texts.map((node) => node.textContent),
+      values[0] === '返回' ? ['返回', '笔记', '保存'] : ['返回', '1', '笔记', '2', '保存', '3'],
+    );
+    const walker = document.createTreeWalker(h.container, window.NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      assert.equal(node.parentElement.dataset.nativeHost, 'Text', node.textContent);
+    }
+  }
+});
+
+test('layout overlays are measured once per edge and pad the native scroll content', () => {
+  const h = harness();
+  const { Layout } = h.load('layout.tsx');
+  const props = {
+    header: React.createElement('span', null, '顶部'),
+    content: React.createElement('span', null, '正文'),
+    footer: React.createElement('span', null, '底部'),
+    insets: { top: 17, bottom: 23, left: 5, right: 7 },
+  };
+  const scrollProps = () => {
+    const scrollView = h.container.querySelector('[data-native-host="ScrollView"]');
+    assert.ok(scrollView);
+    return h.nativeHosts.get(scrollView);
+  };
+  h.renderElement(React.createElement(Layout, props));
+  const overlays = [...h.nativeHosts.values()].filter((host) => host.pointerEvents === 'box-none');
+  assert.equal(overlays.length, 2);
+  assert.deepEqual(
+    overlays.map((host) => Object.assign({}, ...host.style)),
+    [
+      {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        zIndex: 1,
+        top: 0,
+        paddingTop: 17,
+        paddingLeft: 5,
+        paddingRight: 7,
+      },
+      {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        zIndex: 1,
+        bottom: 0,
+        paddingBottom: 23,
+        paddingLeft: 5,
+        paddingRight: 7,
+      },
+    ],
+  );
+  assert.equal(scrollProps().contentInsetAdjustmentBehavior, 'never');
+  assert.deepEqual(scrollProps().contentContainerStyle, {
+    paddingTop: 17,
+    paddingBottom: 23,
+    paddingLeft: 5,
+    paddingRight: 7,
+  });
+  React.act(() => {
+    overlays[0].onLayout({ nativeEvent: { layout: { height: 65 } } });
+    overlays[1].onLayout({ nativeEvent: { layout: { height: 80 } } });
+  });
+  assert.deepEqual(scrollProps().contentContainerStyle, {
+    paddingTop: 65,
+    paddingBottom: 80,
+    paddingLeft: 5,
+    paddingRight: 7,
+  });
+  h.renderElement(React.createElement(Layout, { ...props, header: undefined }));
+  assert.equal(scrollProps().contentContainerStyle.paddingTop, 17);
+  h.renderElement(React.createElement(Layout, { ...props, footer: undefined }));
+  assert.equal(scrollProps().contentContainerStyle.paddingBottom, 23);
+  h.renderElement(React.createElement(Layout, { content: props.content }));
+  assert.ok(
+    h.container.querySelector('[data-native-host="SafeAreaView"] [data-native-host="ScrollView"]'),
+  );
+  assert.deepEqual(scrollProps().contentContainerStyle, {
+    paddingTop: 0,
+    paddingBottom: 0,
+    paddingLeft: 0,
+    paddingRight: 0,
+  });
 });
 
 test('drawer chooses all four edges and dialog restores focus after a single close', () => {

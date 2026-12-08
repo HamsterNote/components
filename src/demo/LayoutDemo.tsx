@@ -10,7 +10,7 @@ export function LayoutDemo({ onFeedback }: LayoutDemoProps) {
       <div className="title-bar-demo__case" data-layout-case="mixed-slots">
         <p className="stage-label">三槽位混插</p>
         <TitleBar
-          center={<strong>三槽位标题</strong>}
+          center={<strong>三槽位标题 · 季度研究计划、访谈记录与跨团队协作</strong>}
           left={
             <button
               aria-label="返回笔记列表"
@@ -73,7 +73,18 @@ export function LayoutDemo({ onFeedback }: LayoutDemoProps) {
               <span>内容末尾</span>
             </div>
           }
-          footer={<div className="title-bar-demo__footer">底栏操作</div>}
+          footer={
+            <div className="title-bar-demo__footer">
+              <button
+                type="button"
+                onClick={() => {
+                  onFeedback('已触发底栏操作');
+                }}
+              >
+                底栏操作
+              </button>
+            </div>
+          }
           header={<TitleBar title="带底栏" />}
         />
       </div>

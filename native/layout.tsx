@@ -1,24 +1,80 @@
-import type { ReactNode } from 'react';
-import { SafeAreaView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useState } from 'react';
+import {
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import type { LayoutProps as SharedLayoutProps } from '../src/shared/layout';
 
 export type { LayoutProps } from '../src/shared/layout';
 
+export interface NativeLayoutInsets {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
 export interface NativeLayoutProps extends SharedLayoutProps {
-  style?: StyleProp<ViewStyle>;
+  readonly insets?: NativeLayoutInsets;
+  readonly style?: StyleProp<ViewStyle>;
 }
 
-function Region({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[{ minWidth: 0 }, style]}>{children}</View>;
-}
+const styles = StyleSheet.create({
+  fill: { flex: 1, minWidth: 0, minHeight: 0 },
+  overlay: { position: 'absolute', left: 0, right: 0, zIndex: 1 },
+});
 
-export function Layout({ header, content, footer, style }: NativeLayoutProps) {
+export function Layout({ header, content, footer, insets, style }: NativeLayoutProps) {
+  const [headerHeight, setHeaderHeight] = useState<number>();
+  const [footerHeight, setFooterHeight] = useState<number>();
+  const Root = insets === undefined ? SafeAreaView : View;
+  const top = insets?.top ?? 0;
+  const bottom = insets?.bottom ?? 0;
+  const sides = { paddingLeft: insets?.left ?? 0, paddingRight: insets?.right ?? 0 };
+
   return (
-    <SafeAreaView style={[{ flex: 1, minWidth: 0, minHeight: 0 }, style]}>
-      {header !== undefined ? <Region>{header}</Region> : null}
-      <Region style={{ flex: 1 }}>{content}</Region>
-      {footer !== undefined ? <Region>{footer}</Region> : null}
-    </SafeAreaView>
+    <Root style={[styles.fill, style]}>
+      <View style={styles.fill}>
+        <ScrollView
+          automaticallyAdjustContentInsets={false}
+          contentInsetAdjustmentBehavior="never"
+          contentContainerStyle={{
+            ...sides,
+            paddingTop: header === undefined ? top : (headerHeight ?? top),
+            paddingBottom: footer === undefined ? bottom : (footerHeight ?? bottom),
+          }}
+          style={styles.fill}
+        >
+          {content}
+        </ScrollView>
+        {header === undefined ? null : (
+          <View
+            onLayout={(event) => {
+              setHeaderHeight(event.nativeEvent.layout.height);
+            }}
+            pointerEvents="box-none"
+            style={[styles.overlay, sides, { top: 0, paddingTop: top }]}
+          >
+            {header}
+          </View>
+        )}
+        {footer === undefined ? null : (
+          <View
+            onLayout={(event) => {
+              setFooterHeight(event.nativeEvent.layout.height);
+            }}
+            pointerEvents="box-none"
+            style={[styles.overlay, sides, { bottom: 0, paddingBottom: bottom }]}
+          >
+            {footer}
+          </View>
+        )}
+      </View>
+    </Root>
   );
 }

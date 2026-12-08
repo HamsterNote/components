@@ -39,7 +39,9 @@ Layout 提供 `header?`、`content`、`footer?`，并以 `header` 和 `footer` �
 
 ### safe area 和透明层
 
-Web 使用 `env(safe-area-inset-*)` 并以 `--app-safe-area-*` 注入值作为兜底。组件 CSS 将 top、bottom、left、right inset 叠加到相应区域的 padding。透明层通过独立 stacking context 与明确 z-index 覆盖滚动内容，内容滚动位置仍由同一滚动容器维护。Native 实现使用宿主可提供的 safe-area context，不能取得真实 inset 时保留平台默认值。
+Web 优先读取宿主注入的 `--app-safe-area-*`，再回落到 `env(safe-area-inset-*)`。存在栏位时，滚动区使用栏位的实测高度，其中已经包含该边的安全区。缺少栏位时，滚动区直接使用该边的安全区。`contentInset={false}` 关闭栏高补偿，滚动区仍使用上下安全区。透明覆盖层通过独立 stacking context 和 z-index 固定在滚动区边缘。
+
+Native 使用单个 `ScrollView`，标题栏和底栏在滚动区上方绝对定位。覆盖层默认透明，并使用 `pointerEvents="box-none"` 让栏内控件继续接收触摸。栏位通过 `onLayout` 更新 `contentContainerStyle` 的 padding，首尾内容可以完整滚入可见区。Expo 宿主可将 `react-native-safe-area-context` 的 `useSafeAreaInsets()` 返回值传给 `insets`，有栏位的边计入栏高，无栏位的边直接计入滚动区 padding。没有 `insets` 时使用 RN 核心 `SafeAreaView`。它在 iOS 上处理系统安全区，在 Android 上等同普通 `View`，需要宿主传入真实 inset。物理安全区和系统手势区域的行为需设备验证。
 
 ### WebBase 替换边界
 

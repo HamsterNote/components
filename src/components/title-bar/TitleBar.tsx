@@ -104,7 +104,7 @@ export function TitleBar({
   };
 
   useEffect(() => {
-    if (!isMenuOpen) {
+    if (!shouldRenderMenu || !isMenuOpen) {
       return;
     }
     const handlePointerDown = (event: PointerEvent) => {
@@ -130,7 +130,7 @@ export function TitleBar({
       document.removeEventListener('pointerdown', handlePointerDown, true);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isMenuOpen, setMenuOpen]);
+  }, [isMenuOpen, setMenuOpen, shouldRenderMenu]);
 
   const handleMenuClick = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target;
@@ -153,7 +153,7 @@ export function TitleBar({
       </div>
       <div className="hn-title-bar__title-group">
         {center !== undefined ? (
-          center
+          <div className="hn-title-bar__center">{center}</div>
         ) : (
           <>
             {leadingIcon !== undefined ? <Icon aria-hidden="true" name={leadingIcon} /> : null}

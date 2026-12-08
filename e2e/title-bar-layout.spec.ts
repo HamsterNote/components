@@ -48,6 +48,19 @@ test('Layout 注入 safe area 后应用计算样式并保持透明滚动层级',
   await expect(content).toHaveCSS('padding-right', '7px');
   await expect(header).toHaveCSS('z-index', '1');
   await expect(content).toHaveCSS('z-index', '0');
+  for (const overlay of [header, footer]) {
+    await expect(overlay).toHaveCSS('backdrop-filter', 'blur(14px)');
+    const opacity = await overlay.evaluate((element) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext('2d');
+      if (context === null) throw new Error('Could not read overlay color');
+      context.fillStyle = getComputedStyle(element).backgroundColor;
+      context.fillRect(0, 0, 1, 1);
+      return context.getImageData(0, 0, 1, 1).data[3];
+    });
+    expect(opacity).toBeLessThan(255);
+  }
 
   const firstContent = content.locator(':scope > .title-bar-demo__content');
   const lastContent = content.getByText('内容末尾', { exact: true });
@@ -87,7 +100,68 @@ test('Layout 注入 safe area 后应用计算样式并保持透明滚动层级',
     })
     .toBe(true);
   await expect(header).toBeVisible();
-  await expect(footer).toBeVisible();
+  await footer.getByRole('button', { name: '底栏操作' }).click();
+  await expect(page.locator('.hero__status')).toContainText('已触发底栏操作');
+});
+
+test('Layout 缺少标题栏或底栏时仍避开安全区', async ({ page }) => {
+  await page.addStyleTag({
+    content: ':root { --app-safe-area-top: 17px; --app-safe-area-bottom: 23px; }',
+  });
+  const footerOnly = page.locator(
+    '[data-layout-structure="content-footer"] [data-layout-part="content"]',
+  );
+  const topGap = await footerOnly.evaluate(
+    (element) =>
+      (element.firstElementChild?.getBoundingClientRect().top ?? 0) -
+      element.getBoundingClientRect().top,
+  );
+  expect(topGap).toBeGreaterThanOrEqual(17);
+
+  const headerOnly = page.locator(
+    '[data-layout-structure="header-content"] [data-layout-part="content"]',
+  );
+  const bottomGap = await headerOnly.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+    if (element.scrollTop === 0) throw new Error('Expected scrollable content');
+    return (
+      element.getBoundingClientRect().bottom -
+      (element.lastElementChild?.getBoundingClientRect().bottom ?? Infinity)
+    );
+  });
+  expect(bottomGap).toBeGreaterThanOrEqual(23);
+});
+
+test('TitleBar 在宽视口的 300px 分栏中截断长标题并保留两侧按钮', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  const pane = page.locator('[data-layout-case="mixed-slots"]');
+  await pane.evaluate((element: HTMLElement) => {
+    element.style.width = '300px';
+  });
+  const { clientWidth, scrollWidth, centerOverflows, buttonCount, buttonsFit } =
+    await pane.evaluate((element) => {
+      const range = element.getBoundingClientRect();
+      const center = element.querySelector('.hn-title-bar__center');
+      const buttons = [...element.querySelectorAll('button')];
+      return {
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        centerOverflows: center !== null && center.scrollWidth > center.clientWidth,
+        buttonCount: buttons.length,
+        buttonsFit: buttons.every((button) => {
+          const rect = button.getBoundingClientRect();
+          return rect.left >= range.left && rect.right <= range.right;
+        }),
+      };
+    });
+  expect(clientWidth).toBe(300);
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  expect(buttonCount).toBe(3);
+  expect(centerOverflows).toBe(true);
+  expect(buttonsFit).toBe(true);
+  await expect(pane.locator('.hn-title-bar__center')).toHaveCSS('text-overflow', 'ellipsis');
+  await pane.getByRole('button', { name: '保存笔记' }).click();
+  await expect(page.locator('.hero__status')).toContainText('笔记已保存');
 });
 
 test('Layout 在窄视口和横向尺寸下不横向溢出', async ({ page }) => {

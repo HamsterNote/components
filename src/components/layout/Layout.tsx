@@ -40,14 +40,18 @@ export function Layout({
     const headerRegion = headerRef.current;
     const footerRegion = footerRef.current;
     const updateInsets = () => {
-      scrollRegion.style.setProperty(
-        '--hn-layout-inset-top',
-        String(headerRegion?.offsetHeight ?? 0) + 'px',
-      );
-      scrollRegion.style.setProperty(
-        '--hn-layout-inset-bottom',
-        String(footerRegion?.offsetHeight ?? 0) + 'px',
-      );
+      if (headerRegion !== null) {
+        scrollRegion.style.setProperty(
+          '--hn-layout-inset-top',
+          String(headerRegion.offsetHeight) + 'px',
+        );
+      }
+      if (footerRegion !== null) {
+        scrollRegion.style.setProperty(
+          '--hn-layout-inset-bottom',
+          String(footerRegion.offsetHeight) + 'px',
+        );
+      }
     };
     updateInsets();
     const observer =
