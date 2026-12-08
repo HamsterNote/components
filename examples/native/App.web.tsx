@@ -7,6 +7,7 @@ import { Dialog } from '@hamster-note/components/dialog';
 import { Drawer } from '@hamster-note/components/drawer';
 import { Icon } from '@hamster-note/components/icon';
 import { Kbd } from '@hamster-note/components/kbd';
+import { Layout } from '@hamster-note/components/layout';
 import { Loading } from '@hamster-note/components/loading';
 import { Menu, MenuItem, MenuSubmenu } from '@hamster-note/components/menu';
 import { NoteCard } from '@hamster-note/components/note-card';
@@ -110,6 +111,7 @@ export default function App() {
         </Drawer>
         <Confirm title="确认操作" open={overlay === 'confirm'} onConfirm={close} onCancel={close} />
       </main>
+      <Layout content={<p>布局内容</p>} style={{ height: 64, paddingInline: 24 }} />
     </ThemeProvider>
   );
 }

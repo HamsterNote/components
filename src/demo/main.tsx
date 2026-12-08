@@ -19,6 +19,7 @@ import '../components/theme/theme.css';
 import { CrossPlatformDemo } from './CrossPlatformDemo';
 import { DemoApp } from './DemoApp';
 import './demo.css';
+import '../components/layout/layout.css';
 import './demo-code.css';
 import './confirm-demo.css';
 import './dialog-demo.css';

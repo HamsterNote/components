@@ -22,6 +22,7 @@ export default defineConfig({
         dialog: 'src/components/dialog/index.ts',
         drawer: 'src/components/drawer/index.ts',
         icon: 'src/components/icon/index.ts',
+        layout: 'src/components/layout/index.ts',
         kbd: 'src/components/kbd/index.ts',
         loading: 'src/components/loading/index.ts',
         menu: 'src/components/menu/index.ts',

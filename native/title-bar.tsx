@@ -1,4 +1,13 @@
-import { useRef, useState, type RefObject } from 'react';
+import {
+  Children,
+  Fragment,
+  cloneElement,
+  isValidElement,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Icon } from './icon';
@@ -10,6 +19,18 @@ export type { TitleBarAction, TitleBarMenu, TitleBarProps } from '../src/shared/
 
 export interface NativeTitleBarProps extends TitleBarProps {
   style?: StyleProp<ViewStyle>;
+}
+
+function renderSlot(children: ReactNode, color: string): ReactNode {
+  return Children.map(children, (child) => {
+    if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') {
+      return <Text style={{ color }}>{child}</Text>;
+    }
+    if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
+      return cloneElement(child, {}, renderSlot(child.props.children, color));
+    }
+    return child;
+  });
 }
 
 function ActionContent({ action }: { action: TitleBarAction }) {
@@ -94,6 +115,9 @@ function MenuTrigger({
 
 export function TitleBar({
   title,
+  left,
+  center,
+  right,
   subtitle,
   leadingIcon,
   leftActions = [],
@@ -109,6 +133,7 @@ export function TitleBar({
   const menuTriggerRef = useRef<View>(null);
   const isMenuControlled = menuOpen !== undefined;
   const isMenuOpen = menuOpen ?? uncontrolledMenuOpen;
+  const shouldRenderMenu = right === undefined && menu !== undefined;
 
   const setMenuOpen = (nextOpen: boolean) => {
     if (!isMenuControlled) {
@@ -142,9 +167,9 @@ export function TitleBar({
           gap: theme.spacing.buttonGap,
         }}
       >
-        {leftActions.map((action) => (
-          <ActionButton action={action} key={action.id} />
-        ))}
+        {left !== undefined
+          ? renderSlot(left, theme.colors.text)
+          : leftActions.map((action) => <ActionButton action={action} key={action.id} />)}
       </View>
       <View
         style={{
@@ -154,33 +179,39 @@ export function TitleBar({
           gap: theme.spacing.buttonGap,
         }}
       >
-        {leadingIcon !== undefined ? <Icon name={leadingIcon} size={20} /> : null}
-        <View style={{ flexShrink: 1 }}>
-          <Text
-            accessibilityRole="header"
-            numberOfLines={1}
-            style={{
-              color: theme.colors.text,
-              fontSize: theme.fontSize.large,
-              fontWeight: '600',
-              textAlign: 'center',
-            }}
-          >
-            {title}
-          </Text>
-          {subtitle !== undefined ? (
-            <Text
-              numberOfLines={1}
-              style={{
-                color: theme.colors.textMuted,
-                fontSize: theme.fontSize.small,
-                textAlign: 'center',
-              }}
-            >
-              {subtitle}
-            </Text>
-          ) : null}
-        </View>
+        {center !== undefined ? (
+          renderSlot(center, theme.colors.text)
+        ) : (
+          <>
+            {leadingIcon !== undefined ? <Icon name={leadingIcon} size={20} /> : null}
+            <View style={{ flexShrink: 1 }}>
+              <Text
+                accessibilityRole="header"
+                numberOfLines={1}
+                style={{
+                  color: theme.colors.text,
+                  fontSize: theme.fontSize.large,
+                  fontWeight: '600',
+                  textAlign: 'center',
+                }}
+              >
+                {title}
+              </Text>
+              {subtitle !== undefined ? (
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: theme.colors.textMuted,
+                    fontSize: theme.fontSize.small,
+                    textAlign: 'center',
+                  }}
+                >
+                  {subtitle}
+                </Text>
+              ) : null}
+            </View>
+          </>
+        )}
       </View>
       <View
         style={{
@@ -191,19 +222,25 @@ export function TitleBar({
           justifyContent: 'flex-end',
         }}
       >
-        {rightActions.map((action) => (
-          <ActionButton action={action} key={action.id} />
-        ))}
-        {menu !== undefined ? (
-          <MenuTrigger
-            menu={menu}
-            onPress={() => setMenuOpen(!isMenuOpen)}
-            open={isMenuOpen}
-            triggerRef={menuTriggerRef}
-          />
-        ) : null}
+        {right !== undefined ? (
+          renderSlot(right, theme.colors.text)
+        ) : (
+          <>
+            {rightActions.map((action) => (
+              <ActionButton action={action} key={action.id} />
+            ))}
+            {shouldRenderMenu ? (
+              <MenuTrigger
+                menu={menu}
+                onPress={() => setMenuOpen(!isMenuOpen)}
+                open={isMenuOpen}
+                triggerRef={menuTriggerRef}
+              />
+            ) : null}
+          </>
+        )}
       </View>
-      {menu !== undefined ? (
+      {shouldRenderMenu ? (
         <Menu
           accessibilityLabel={menu.label}
           anchorRef={menuTriggerRef}

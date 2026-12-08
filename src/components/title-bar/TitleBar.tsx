@@ -64,6 +64,9 @@ function ThemeScope({ children }: { readonly children: ReactNode }) {
 
 export function TitleBar({
   title,
+  left,
+  center,
+  right,
   subtitle,
   leadingIcon,
   leftActions = [],
@@ -81,6 +84,7 @@ export function TitleBar({
   const [menuButton, setMenuButton] = useState<HTMLButtonElement | null>(null);
   const isMenuControlled = menuOpen !== undefined;
   const isMenuOpen = menuOpen ?? uncontrolledMenuOpen;
+  const shouldRenderMenu = right === undefined && menu !== undefined;
   const theme = useThemeScope();
   const classes = ['hn-title-bar', className].filter(Boolean).join(' ');
 
@@ -100,7 +104,7 @@ export function TitleBar({
   };
 
   useEffect(() => {
-    if (!isMenuOpen) {
+    if (!shouldRenderMenu || !isMenuOpen) {
       return;
     }
     const handlePointerDown = (event: PointerEvent) => {
@@ -126,7 +130,7 @@ export function TitleBar({
       document.removeEventListener('pointerdown', handlePointerDown, true);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isMenuOpen, setMenuOpen]);
+  }, [isMenuOpen, setMenuOpen, shouldRenderMenu]);
 
   const handleMenuClick = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target;
@@ -143,41 +147,53 @@ export function TitleBar({
   return (
     <header {...props} className={classes}>
       <div className="hn-title-bar__leading">
-        {leftActions.map((action) => (
-          <ActionButton action={action} key={action.id} />
-        ))}
+        {left !== undefined
+          ? left
+          : leftActions.map((action) => <ActionButton action={action} key={action.id} />)}
       </div>
       <div className="hn-title-bar__title-group">
-        {leadingIcon !== undefined ? <Icon aria-hidden="true" name={leadingIcon} /> : null}
-        <div className="hn-title-bar__titles">
-          <div aria-level={2} className="hn-title-bar__title" role="heading">
-            {title}
-          </div>
-          {subtitle !== undefined ? <p className="hn-title-bar__subtitle">{subtitle}</p> : null}
-        </div>
+        {center !== undefined ? (
+          <div className="hn-title-bar__center">{center}</div>
+        ) : (
+          <>
+            {leadingIcon !== undefined ? <Icon aria-hidden="true" name={leadingIcon} /> : null}
+            <div className="hn-title-bar__titles">
+              <div aria-level={2} className="hn-title-bar__title" role="heading">
+                {title}
+              </div>
+              {subtitle !== undefined ? <p className="hn-title-bar__subtitle">{subtitle}</p> : null}
+            </div>
+          </>
+        )}
       </div>
       <div className="hn-title-bar__trailing">
-        {rightActions.map((action) => (
-          <ActionButton action={action} key={action.id} />
-        ))}
-        {menu !== undefined ? (
-          <button
-            aria-expanded={isMenuOpen}
-            aria-haspopup="menu"
-            aria-label={menu.label}
-            className="hn-title-bar__action"
-            onClick={() => {
-              setMenuOpen(!isMenuOpen);
-            }}
-            ref={setMenuButtonRef}
-            type="button"
-          >
-            {menu.icon !== undefined ? <Icon aria-hidden="true" name={menu.icon} /> : null}
-            <span className="hn-title-bar__action-text">{menu.label}</span>
-          </button>
-        ) : null}
+        {right !== undefined ? (
+          right
+        ) : (
+          <>
+            {rightActions.map((action) => (
+              <ActionButton action={action} key={action.id} />
+            ))}
+            {shouldRenderMenu ? (
+              <button
+                aria-expanded={isMenuOpen}
+                aria-haspopup="menu"
+                aria-label={menu.label}
+                className="hn-title-bar__action"
+                onClick={() => {
+                  setMenuOpen(!isMenuOpen);
+                }}
+                ref={setMenuButtonRef}
+                type="button"
+              >
+                {menu.icon !== undefined ? <Icon aria-hidden="true" name={menu.icon} /> : null}
+                <span className="hn-title-bar__action-text">{menu.label}</span>
+              </button>
+            ) : null}
+          </>
+        )}
       </div>
-      {menu !== undefined && isMenuOpen ? (
+      {shouldRenderMenu && isMenuOpen ? (
         <Popover
           anchor={menuButton}
           aria-label={menu.label}

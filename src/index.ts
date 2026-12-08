@@ -1,4 +1,5 @@
 import './components/toolbar/toolbar.css';
+import './components/layout/layout.css';
 
 export type { BadgeProps, BadgeTone } from './components/badge';
 export { Badge } from './components/badge';
@@ -15,6 +16,8 @@ export type { DialogProps } from './components/dialog';
 export { Dialog } from './components/dialog';
 export type { DrawerPlacement, DrawerProps } from './components/drawer';
 export { Drawer } from './components/drawer';
+export type { LayoutProps, WebLayoutProps } from './components/layout';
+export { Layout } from './components/layout';
 export type { IconName, IconProps } from './components/icon';
 export { Icon, ICON_NAMES } from './components/icon';
 export type { KbdProps } from './components/kbd';

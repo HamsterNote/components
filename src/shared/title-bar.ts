@@ -19,6 +19,9 @@ export interface TitleBarMenu {
 
 export interface TitleBarProps {
   readonly title: ReactNode;
+  readonly left?: ReactNode;
+  readonly center?: ReactNode;
+  readonly right?: ReactNode;
   readonly subtitle?: ReactNode;
   readonly leadingIcon?: IconName;
   readonly leftActions?: readonly TitleBarAction[];
