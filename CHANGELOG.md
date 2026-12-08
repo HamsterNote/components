@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0-beta.2]
+
+### Added
+
+- `TitleBar` 新增 `left`、`center`、`right` 三个 ReactNode 槽位，可插入任意组件；旧的 `title`、`subtitle`、`leadingIcon`、`leftActions`、`rightActions`、`menu` 保持兼容。
+- 新增跨平台 `Layout` 组件，支持标题栏 + 内容、标题栏 + 内容 + 底栏、内容 + 底栏三种结构，处理 safe area、透明覆盖层滚动穿透与窄分栏/横屏布局。
+- Demo 新增标题栏与 Layout 案例，组件包补充 `./layout` 条件导出与 Chromium 冒烟用例。
+
+### Fixed
+
+- 缺少标题栏或底栏时，内容区回落到对应安全区，不再被系统 inset 遮挡。
+- 窄分栏下长标题和长文本操作收缩并显示省略，右侧按钮保持可点击。
+
 ## [0.4.0-beta.1]
 
 ### Added
