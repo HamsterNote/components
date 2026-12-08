@@ -12,7 +12,7 @@ const manifest = JSON.parse(
 assert.equal(manifest.name, expected.name);
 assert.equal(manifest.version, expected.version);
 assert.deepEqual(manifest.exports, expected.exports);
-assert.equal(Object.keys(manifest.exports).length, 16);
+assert.equal(Object.keys(manifest.exports).length, 17);
 for (const [key, entry] of Object.entries(manifest.exports)) {
   if (key === './styles.css') {
     assert.equal(entry, './dist/hamster-note-components.css');
@@ -36,5 +36,5 @@ for (const [key, entry] of Object.entries(manifest.exports)) {
 }
 assert.ok([...files].every((file) => !file.startsWith('package/archive/')));
 console.log(
-  `${manifest.name}@${manifest.version}: 15 dual-platform entries and CSS verified in ${tarball}`,
+  `${manifest.name}@${manifest.version}: 16 dual-platform entries and CSS verified in ${tarball}`,
 );

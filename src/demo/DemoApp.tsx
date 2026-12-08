@@ -9,6 +9,7 @@ import { DialogDemo } from './DialogDemo';
 import { DrawerDemo } from './DrawerDemo';
 import { IconDemo } from './IconDemo';
 import { KbdDemo } from './KbdDemo';
+import { LayoutDemo } from './LayoutDemo';
 import { LoadingDemo } from './LoadingDemo';
 import { MenuDemo } from './MenuDemo';
 import { PopoverDemo } from './PopoverDemo';
@@ -232,6 +233,18 @@ export function DemoApp() {
             <span>HamsterNote UI Foundation</span>
             <code>React 19 · TypeScript 6 · Vite 8</code>
           </footer>
+        </div>
+      </div>
+      <div className="layout-demo-page">
+        <div className="demo-shell">
+          <DemoSection
+            description="标题栏槽位、可滚动内容和固定底栏。"
+            eyebrow="Layout"
+            id="layouts"
+            title="TitleBar 与 Layout"
+          >
+            <LayoutDemo onFeedback={setFeedback} />
+          </DemoSection>
         </div>
       </div>
     </ThemeProvider>

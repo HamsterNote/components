@@ -289,7 +289,7 @@ nav a:focus-visible {
 }
 
 .title-bar-demo__case .hn-layout {
-  height: 180px;
+  height: 208px;
   border: 1px solid var(--hn-color-border);
 }
 
@@ -312,6 +312,9 @@ nav a:focus-visible {
 }
 
 .title-bar-demo__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   min-height: 240px;
   background: repeating-linear-gradient(
     135deg,
@@ -372,6 +375,11 @@ footer code {
 
 .hn-theme[data-mode='light'] .demo-page {
   color-scheme: light;
+}
+
+.layout-demo-page {
+  background: var(--hn-color-surface);
+  color: var(--hn-color-text);
 }
 
 @media (max-width: 960px) {

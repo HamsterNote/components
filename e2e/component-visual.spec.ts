@@ -29,7 +29,7 @@ for (const [sectionId, componentName] of componentSections) {
   }) => {
     await disableStickyDemoChrome(page);
     if (sectionId === 'title-bars') {
-      const titleBar = page.locator('#title-bars .title-bar-demo__legacy .hn-title-bar');
+      const titleBar = page.locator('#title-bars .hn-title-bar');
       await expect(titleBar).toHaveCSS('display', 'grid');
       const titleBarBox = await titleBar.boundingBox();
       expect(titleBarBox).not.toBeNull();

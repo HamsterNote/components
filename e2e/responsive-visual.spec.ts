@@ -20,7 +20,7 @@ const mobileComponentSections = [
 ] as const;
 
 async function expectTitleBarFits(page: Page): Promise<void> {
-  const titleBar = page.locator('#title-bars .title-bar-demo__legacy .hn-title-bar');
+  const titleBar = page.locator('#title-bars .hn-title-bar');
   await expect(titleBar).toHaveCSS('display', 'grid');
   const metrics = await titleBar.evaluate((element) => {
     const title = element.querySelector<HTMLElement>('.hn-title-bar__title');
@@ -45,17 +45,15 @@ async function expectTitleBarFits(page: Page): Promise<void> {
 }
 
 async function addPureTextAction(page: Page): Promise<Locator> {
-  await page
-    .locator('#title-bars .title-bar-demo__legacy .hn-title-bar__trailing')
-    .evaluate((trailing) => {
-      const action = document.createElement('button');
-      action.id = 'title-bar-text-action-test';
-      action.type = 'button';
-      action.className = 'hn-title-bar__action';
-      action.setAttribute('aria-label', '保存');
-      action.innerHTML = '<span class="hn-title-bar__action-text">保存</span>';
-      trailing.append(action);
-    });
+  await page.locator('#title-bars .hn-title-bar__trailing').evaluate((trailing) => {
+    const action = document.createElement('button');
+    action.id = 'title-bar-text-action-test';
+    action.type = 'button';
+    action.className = 'hn-title-bar__action';
+    action.setAttribute('aria-label', '保存');
+    action.innerHTML = '<span class="hn-title-bar__action-text">保存</span>';
+    trailing.append(action);
+  });
   return page.locator('#title-bar-text-action-test');
 }
 
