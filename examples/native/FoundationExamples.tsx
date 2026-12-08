@@ -6,6 +6,7 @@ import { Confirm, ConfirmProvider, useConfirm } from '@hamster-note/components/c
 import { Dialog } from '@hamster-note/components/dialog';
 import { Drawer, type DrawerPlacement } from '@hamster-note/components/drawer';
 import { Kbd } from '@hamster-note/components/kbd';
+import { Layout } from '@hamster-note/components/layout';
 import { Loading, LoadingProvider, useLoading } from '@hamster-note/components/loading';
 import { NoteCard } from '@hamster-note/components/note-card';
 import { MenuItem, MenuSubmenu } from '@hamster-note/components/menu';
@@ -51,6 +52,10 @@ function Examples() {
       <Text accessibilityRole="header" style={{ color: colors.text }}>
         原生组件验收
       </Text>
+      <Layout
+        content={<Text style={{ color: colors.text }}>布局内容</Text>}
+        style={{ flex: 0, height: 40 }}
+      />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {tones.map((tone) => (
           <Badge key={tone} tone={tone}>
