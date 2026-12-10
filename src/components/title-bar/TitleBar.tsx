@@ -6,6 +6,7 @@ import {
   type HTMLAttributes,
   type MouseEvent,
   type ReactNode,
+  type CSSProperties,
 } from 'react';
 
 import { Icon } from '../icon/Icon';
@@ -81,12 +82,42 @@ export function TitleBar({
   const [uncontrolledMenuOpen, setUncontrolledMenuOpen] = useState(defaultMenuOpen);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuPopoverRef = useRef<HTMLDivElement>(null);
+  const leadingRef = useRef<HTMLDivElement>(null);
+  const trailingRef = useRef<HTMLDivElement>(null);
   const [menuButton, setMenuButton] = useState<HTMLButtonElement | null>(null);
+  const [sideWidth, setSideWidth] = useState(0);
   const isMenuControlled = menuOpen !== undefined;
   const isMenuOpen = menuOpen ?? uncontrolledMenuOpen;
   const shouldRenderMenu = right === undefined && menu !== undefined;
   const theme = useThemeScope();
   const classes = ['hn-title-bar', className].filter(Boolean).join(' ');
+
+  useEffect(() => {
+    const updateSideWidth = () => {
+      setSideWidth(
+        Math.max(
+          leadingRef.current?.getBoundingClientRect().width ?? 0,
+          trailingRef.current?.getBoundingClientRect().width ?? 0,
+        ),
+      );
+    };
+
+    updateSideWidth();
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new ResizeObserver(updateSideWidth);
+    if (leadingRef.current !== null) {
+      observer.observe(leadingRef.current);
+    }
+    if (trailingRef.current !== null) {
+      observer.observe(trailingRef.current);
+    }
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   const setMenuOpen = useCallback(
     (nextOpen: boolean) => {
@@ -145,8 +176,14 @@ export function TitleBar({
   };
 
   return (
-    <header {...props} className={classes}>
-      <div className="hn-title-bar__leading">
+    <header
+      {...props}
+      className={classes}
+      style={
+        { ...props.style, '--hn-title-bar-side-width': `${String(sideWidth)}px` } as CSSProperties
+      }
+    >
+      <div className="hn-title-bar__leading" ref={leadingRef}>
         {left !== undefined
           ? left
           : leftActions.map((action) => <ActionButton action={action} key={action.id} />)}
@@ -166,7 +203,7 @@ export function TitleBar({
           </>
         )}
       </div>
-      <div className="hn-title-bar__trailing">
+      <div className="hn-title-bar__trailing" ref={trailingRef}>
         {right !== undefined ? (
           right
         ) : (

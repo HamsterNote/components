@@ -130,6 +130,8 @@ export function TitleBar({
 }: NativeTitleBarProps) {
   const theme = useTheme();
   const [uncontrolledMenuOpen, setUncontrolledMenuOpen] = useState(defaultMenuOpen);
+  const [sideWidth, setSideWidth] = useState(0);
+  const sideWidths = useRef({ left: 0, right: 0 });
   const menuTriggerRef = useRef<View>(null);
   const isMenuControlled = menuOpen !== undefined;
   const isMenuOpen = menuOpen ?? uncontrolledMenuOpen;
@@ -140,6 +142,11 @@ export function TitleBar({
       setUncontrolledMenuOpen(nextOpen);
     }
     onMenuOpenChange?.(nextOpen);
+  };
+
+  const updateSideWidth = (side: 'left' | 'right', width: number) => {
+    sideWidths.current[side] = width;
+    setSideWidth(Math.max(sideWidths.current.left, sideWidths.current.right));
   };
 
   return (
@@ -155,16 +162,24 @@ export function TitleBar({
           minHeight: 56,
           paddingHorizontal: theme.spacing.panelPadding,
           paddingVertical: theme.spacing.fieldGap,
+          position: 'relative',
         },
         style,
       ]}
     >
       <View
+        onLayout={(event) => updateSideWidth('left', event.nativeEvent.layout.width)}
         style={{
           alignItems: 'center',
+          bottom: 0,
           flexDirection: 'row',
-          flex: 1,
           gap: theme.spacing.buttonGap,
+          left: 0,
+          maxWidth: '50%',
+          overflow: 'hidden',
+          position: 'absolute',
+          top: 0,
+          zIndex: 1,
         }}
       >
         {left !== undefined
@@ -172,11 +187,17 @@ export function TitleBar({
           : leftActions.map((action) => <ActionButton action={action} key={action.id} />)}
       </View>
       <View
+        pointerEvents="box-none"
         style={{
           alignItems: 'center',
-          flexDirection: 'row',
-          flexShrink: 1,
+          bottom: 0,
           gap: theme.spacing.buttonGap,
+          justifyContent: 'center',
+          left: 0,
+          paddingHorizontal: sideWidth,
+          position: 'absolute',
+          right: 0,
+          top: 0,
         }}
       >
         {center !== undefined ? (
@@ -214,12 +235,19 @@ export function TitleBar({
         )}
       </View>
       <View
+        onLayout={(event) => updateSideWidth('right', event.nativeEvent.layout.width)}
         style={{
           alignItems: 'center',
-          flex: 1,
+          bottom: 0,
           flexDirection: 'row',
           gap: theme.spacing.buttonGap,
           justifyContent: 'flex-end',
+          maxWidth: '50%',
+          overflow: 'hidden',
+          position: 'absolute',
+          right: 0,
+          top: 0,
+          zIndex: 1,
         }}
       >
         {right !== undefined ? (
