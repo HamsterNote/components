@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0-beta.3]
+
+### Fixed
+
+- `TitleBar` 的中间标题改为相对整条标题栏绝对居中，左右按钮数量不同（如左一右三）或宽度收窄时不再偏移；Web 与原生同步。
+- 中间标题按左右两侧实测宽度的较大值限制可用宽度，超长时截断，两侧按钮保持完整可点击。
+
+- Demo 增加四组左右按钮组合的居中案例，Chromium 用例覆盖 300/390/1200 三种宽度。
+
 ## [0.4.0-beta.2]
 
 ### Added
