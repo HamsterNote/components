@@ -19,37 +19,40 @@ test('TitleBar 中间标题相对标题栏居中且不遮挡四种按钮组合',
   const expectedButtonCounts = [2, 4, 4, 6];
   await expect(cases).toHaveCount(expectedButtonCounts.length);
 
-  for (const [index, expectedButtonCount] of expectedButtonCounts.entries()) {
-    const titleBar = cases.nth(index);
-    const center = titleBar.locator('.hn-title-bar__center');
-    const [titleBarBox, centerBox] = await Promise.all([
-      titleBar.boundingBox(),
-      center.boundingBox(),
-    ]);
-    if (titleBarBox === null || centerBox === null) {
-      throw new Error(`Expected geometry for TitleBar case ${String(index)}`);
-    }
+  for (const width of [300, 390, 1200]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [index, expectedButtonCount] of expectedButtonCounts.entries()) {
+      const titleBar = cases.nth(index);
+      const center = titleBar.locator('.hn-title-bar__center');
+      const [titleBarBox, centerBox] = await Promise.all([
+        titleBar.boundingBox(),
+        center.boundingBox(),
+      ]);
+      if (titleBarBox === null || centerBox === null) {
+        throw new Error(`Expected geometry for ${String(width)}px TitleBar case ${String(index)}`);
+      }
 
-    expect(
-      Math.abs(centerBox.x + centerBox.width / 2 - (titleBarBox.x + titleBarBox.width / 2)),
-    ).toBeLessThanOrEqual(1);
-    const buttons = titleBar.getByRole('button');
-    await expect(buttons).toHaveCount(expectedButtonCount);
-    const buttonBoxes = await buttons.evaluateAll((elements) =>
-      elements.map((element) => {
-        const box = element.getBoundingClientRect();
-        return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
-      }),
-    );
-    for (const buttonBox of buttonBoxes) {
-      expect(buttonBox.left).toBeGreaterThanOrEqual(titleBarBox.x);
-      expect(buttonBox.right).toBeLessThanOrEqual(titleBarBox.x + titleBarBox.width);
-      expect(buttonBox.top).toBeGreaterThanOrEqual(titleBarBox.y);
-      expect(buttonBox.bottom).toBeLessThanOrEqual(titleBarBox.y + titleBarBox.height);
-    }
-    for (const button of await buttons.all()) {
-      await expect(button).toBeEnabled();
-      await button.click();
+      expect(
+        Math.abs(centerBox.x + centerBox.width / 2 - (titleBarBox.x + titleBarBox.width / 2)),
+      ).toBeLessThanOrEqual(1);
+      const buttons = titleBar.getByRole('button');
+      await expect(buttons).toHaveCount(expectedButtonCount);
+      const buttonBoxes = await buttons.evaluateAll((elements) =>
+        elements.map((element) => {
+          const box = element.getBoundingClientRect();
+          return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+        }),
+      );
+      for (const buttonBox of buttonBoxes) {
+        expect(buttonBox.left).toBeGreaterThanOrEqual(titleBarBox.x);
+        expect(buttonBox.right).toBeLessThanOrEqual(titleBarBox.x + titleBarBox.width);
+        expect(buttonBox.top).toBeGreaterThanOrEqual(titleBarBox.y);
+        expect(buttonBox.bottom).toBeLessThanOrEqual(titleBarBox.y + titleBarBox.height);
+      }
+      for (const button of await buttons.all()) {
+        await expect(button).toBeEnabled();
+        await button.click();
+      }
     }
   }
 });
