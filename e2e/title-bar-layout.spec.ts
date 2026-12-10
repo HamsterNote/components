@@ -14,6 +14,46 @@ test('TitleBar 三槽位和旧 actions 同时覆盖', async ({ page }) => {
   await expect(page.locator('#title-bars').getByRole('button', { name: '更多操作' })).toBeVisible();
 });
 
+test('TitleBar 中间标题相对标题栏居中且不遮挡四种按钮组合', async ({ page }) => {
+  const cases = page.locator('[data-title-bar-center-cases] .hn-title-bar');
+  const expectedButtonCounts = [2, 4, 4, 6];
+  await expect(cases).toHaveCount(expectedButtonCounts.length);
+
+  for (const [index, expectedButtonCount] of expectedButtonCounts.entries()) {
+    const titleBar = cases.nth(index);
+    const center = titleBar.locator('.hn-title-bar__center');
+    const [titleBarBox, centerBox] = await Promise.all([
+      titleBar.boundingBox(),
+      center.boundingBox(),
+    ]);
+    if (titleBarBox === null || centerBox === null) {
+      throw new Error(`Expected geometry for TitleBar case ${String(index)}`);
+    }
+
+    expect(
+      Math.abs(centerBox.x + centerBox.width / 2 - (titleBarBox.x + titleBarBox.width / 2)),
+    ).toBeLessThanOrEqual(1);
+    const buttons = titleBar.getByRole('button');
+    await expect(buttons).toHaveCount(expectedButtonCount);
+    const buttonBoxes = await buttons.evaluateAll((elements) =>
+      elements.map((element) => {
+        const box = element.getBoundingClientRect();
+        return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+      }),
+    );
+    for (const buttonBox of buttonBoxes) {
+      expect(buttonBox.left).toBeGreaterThanOrEqual(titleBarBox.x);
+      expect(buttonBox.right).toBeLessThanOrEqual(titleBarBox.x + titleBarBox.width);
+      expect(buttonBox.top).toBeGreaterThanOrEqual(titleBarBox.y);
+      expect(buttonBox.bottom).toBeLessThanOrEqual(titleBarBox.y + titleBarBox.height);
+    }
+    for (const button of await buttons.all()) {
+      await expect(button).toBeEnabled();
+      await button.click();
+    }
+  }
+});
+
 test('Layout 三种结构仅渲染声明的区域', async ({ page }) => {
   const section = page.locator('#layouts');
   await expect(section.locator('[data-layout-structure="header-content-footer"]')).toHaveCount(1);

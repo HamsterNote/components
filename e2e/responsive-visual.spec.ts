@@ -21,7 +21,7 @@ const mobileComponentSections = [
 
 async function expectTitleBarFits(page: Page): Promise<void> {
   const titleBar = page.locator('#title-bars .hn-title-bar');
-  await expect(titleBar).toHaveCSS('display', 'grid');
+  await expect(titleBar).toHaveCSS('display', 'flex');
   const metrics = await titleBar.evaluate((element) => {
     const title = element.querySelector<HTMLElement>('.hn-title-bar__title');
     if (title === null) {

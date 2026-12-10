@@ -564,6 +564,42 @@ test('title bar wraps strings and numbers in each native slot, including arrays 
   }
 });
 
+test('native title bar uses a centered container with left and right overlay layers', () => {
+  const h = harness();
+  const { TitleBar } = h.load('title-bar.tsx');
+  h.renderElement(
+    React.createElement(TitleBar, {
+      center: '中心标题',
+      left: React.createElement('span', null, '左侧'),
+      right: React.createElement('span', null, '右侧'),
+      title: '旧标题',
+    }),
+  );
+
+  const viewHosts = [...h.nativeHosts.values()];
+  const root = viewHosts.find(
+    (host) => Array.isArray(host.style) && host.style[0]?.position === 'relative',
+  );
+  assert.ok(root);
+  assert.equal(root.style[0].position, 'relative');
+
+  const overlays = viewHosts.filter((host) => host.style?.position === 'absolute');
+  assert.equal(overlays.length, 3);
+  const center = overlays.find((host) => host.pointerEvents === 'box-none');
+  assert.ok(center);
+  assert.deepEqual(
+    {
+      left: center.style.left,
+      right: center.style.right,
+      top: center.style.top,
+      bottom: center.style.bottom,
+    },
+    { left: 0, right: 0, top: 0, bottom: 0 },
+  );
+  assert.equal(overlays.filter((host) => host.style.left === 0).length, 2);
+  assert.equal(overlays.filter((host) => host.style.right === 0).length, 2);
+});
+
 test('layout overlays are measured once per edge and pad the native scroll content', () => {
   const h = harness();
   const { Layout } = h.load('layout.tsx');

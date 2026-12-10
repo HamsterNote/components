@@ -47,6 +47,49 @@ export function LayoutDemo({ onFeedback }: LayoutDemoProps) {
           title="旧标题兼容"
         />
       </div>
+      <div data-title-bar-center-cases>
+        <p className="stage-label">标题栏中心对齐</p>
+        <TitleBar
+          center={<strong data-center-label="left-1-right-1">左一右一</strong>}
+          leftActions={[{ id: 'left-one', label: '左一按钮' }]}
+          rightActions={[{ id: 'right-one', label: '右一按钮' }]}
+          title="中心对齐"
+        />
+        <TitleBar
+          center={<strong data-center-label="left-1-right-3">左一右三</strong>}
+          leftActions={[{ id: 'left-one', label: '左一按钮' }]}
+          rightActions={[
+            { id: 'right-one', label: '右一按钮' },
+            { id: 'right-two', label: '右二按钮' },
+            { id: 'right-three', label: '右三按钮' },
+          ]}
+          title="中心对齐"
+        />
+        <TitleBar
+          center={<strong data-center-label="left-3-right-1">左三右一</strong>}
+          leftActions={[
+            { id: 'left-one', label: '左一按钮' },
+            { id: 'left-two', label: '左二按钮' },
+            { id: 'left-three', label: '左三按钮' },
+          ]}
+          rightActions={[{ id: 'right-one', label: '右一按钮' }]}
+          title="中心对齐"
+        />
+        <TitleBar
+          center={<strong data-center-label="left-3-right-3">左三右三</strong>}
+          leftActions={[
+            { id: 'left-one', label: '左一按钮' },
+            { id: 'left-two', label: '左二按钮' },
+            { id: 'left-three', label: '左三按钮' },
+          ]}
+          rightActions={[
+            { id: 'right-one', label: '右一按钮' },
+            { id: 'right-two', label: '右二按钮' },
+            { id: 'right-three', label: '右三按钮' },
+          ]}
+          title="中心对齐"
+        />
+      </div>
       <div className="title-bar-demo__case" data-layout-case="single-back">
         <p className="stage-label">单一 icon 返回键</p>
         <TitleBar

@@ -1,9 +1,10 @@
 @layer hamster-note.components {
   .hn-title-bar {
-    display: grid;
-    grid-template-columns: minmax(min-content, 1fr) minmax(0, max-content) minmax(min-content, 1fr);
+    position: relative;
+    display: flex;
     align-items: center;
     gap: var(--hn-spacing-md, 12px);
+    justify-content: space-between;
     min-height: 56px;
     padding: 8px var(--hn-spacing-lg, 20px);
     border-bottom: 1px solid var(--hn-color-border);
@@ -12,12 +13,15 @@
   }
 
   .hn-title-bar__leading,
-  .hn-title-bar__trailing,
-  .hn-title-bar__title-group {
+  .hn-title-bar__trailing {
     display: flex;
     align-items: center;
     gap: var(--hn-spacing-sm, 8px);
+    max-width: 50%;
     min-width: 0;
+    position: relative;
+    z-index: 1;
+    flex: 0 1 auto;
   }
 
   .hn-title-bar__leading > *,
@@ -30,8 +34,18 @@
   }
 
   .hn-title-bar__title-group {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    display: flex;
+    width: max-content;
+    max-width: max(0px, calc(100% - 2 * var(--hn-title-bar-side-width, 0px)));
+    align-items: center;
     min-width: 0;
     justify-content: center;
+    overflow: hidden;
+    transform: translateX(-50%);
   }
 
   .hn-title-bar__center {
@@ -108,7 +122,6 @@
 
   @media (max-width: 640px) {
     .hn-title-bar {
-      grid-template-columns: auto minmax(0, 1fr) auto;
       gap: var(--hn-spacing-sm, 8px);
       padding-inline: var(--hn-spacing-sm, 8px);
     }
