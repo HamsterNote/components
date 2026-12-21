@@ -1,11 +1,11 @@
 import { BUTTON_SIZES } from '../../shared/tokens';
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
+import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react';
 
 export type ButtonVariant =
   'primary' | 'secondary' | 'ghost' | 'danger' | 'warning' | 'success' | 'info';
 export type ButtonSize = keyof typeof BUTTON_SIZES;
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   readonly children: ReactNode;
   readonly ghost?: boolean;
   readonly variant?: ButtonVariant;

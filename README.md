@@ -23,10 +23,10 @@ HamsterNote 的 React 19 基础组件库，使用 TypeScript 6 与 Vite 8 构建
   布局。
 - **无障碍内置**：模态组件自带焦点循环、滚动锁与 Esc / 背景点击关闭，`title` /
   `description` 自动完成 aria 连接，出入场动画尊重 `prefers-reduced-motion`。
-- **可 tree-shake 的子路径入口**：除根入口外提供 13 个独立入口（`button` / `icon` /
+- **可 tree-shake 的子路径入口**：除根入口外提供多个跨端入口（`button` / `icon` /
   `badge` / `confirm` / `dialog` / `drawer` / `kbd` / `loading` / `menu` /
   `note-card` / `popover` / `text-field` / `theme`）以及独立的 `styles.css`，按需
-  引入，不打包多余代码。
+  引入。评论侧栏另有独立的 Web 入口 `comment-sidebar`。
 - **暗色默认 + 亮色模式**：`tokens.css` 的 `:root` 默认值为暗色，
   `ThemeProvider mode="light"` 一键切换亮色，accent 与 mode 两轴正交可组合。
 
@@ -125,6 +125,42 @@ import '@hamster-note/components/styles.css';
   `orange` / `pink`，精确下发三件套）或任意 CSS 颜色字符串（hover 与 focusRing 由
   `color-mix` 派生）；`mode` 接受 `'dark'`（默认）/ `'light'`，两轴正交可组合；
   `.hn-theme` 用 `display: contents` 不产生额外盒子，支持嵌套覆盖。
+
+### `CommentSidebar`（Web）
+
+线程在侧栏内独立滚动。宿主通过 grid / flex 拉伸侧栏，或通过 `className` /
+`style` 定位侧栏并设置上下边界。根节点 `ref` 可用于接入宿主手势。下例的
+`writeComment` 由宿主实现并返回保存回执。
+
+```tsx
+import {
+  CommentSidebar,
+  type CommentSidebarIntent,
+} from '@hamster-note/components/comment-sidebar';
+import '@hamster-note/components/styles.css';
+
+<CommentSidebar
+  id="reader-comments"
+  open={isOpen}
+  target={focusTarget}
+  threads={threads}
+  onClose={closeAndRestoreFocus}
+  onJump={jumpToAssociation}
+  onIntent={(intent: CommentSidebarIntent) => writeComment(intent)}
+/>;
+```
+
+- `target` 使用 `{ focus: 'close' }`、`{ focus: 'composer', association }` 或
+  `{ focus: 'thread', commentId }`。每次需要重新聚焦时传入新对象，其余渲染保持对象引用。
+  关闭按钮和 Esc 调用 `onClose`，由宿主恢复来源控件的焦点。
+- `threads` 中的 `id` 在当前侧栏唯一，`replies` 可递归嵌套。`associations` 接收可定位的
+  `{ id, text }`。通过 `target.association` 开始撰写时，新增意图会携带对应的 `associationId`。
+- `onIntent` 接收 `add`、`reply`、`update` 或 `delete`。成功回执后清除已提交的草稿或确认，
+  拒绝回执会展示错误并保留原操作。宿主接管重试时可以保持 Promise 待结算，成功后更新线程。
+- 可传 `readOnly`、`loadError`、`pending` 和 `submitError`。省略 `onIntent` 时为只读。
+  草稿保存在当前实例中，切换文档或阅读会话时请用会话 ID 作为 React `key`。
+
+在线 Demo 的评论侧栏章节可切换明暗、只读、空态、读取失败和延迟保存。
 
 ### `TitleBar`
 
