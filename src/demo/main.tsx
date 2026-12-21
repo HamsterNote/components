@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import '../tokens.css';
 import '../components/badge/badge.css';
 import '../components/button/button.css';
+import '../components/comment-sidebar/comment-sidebar.css';
 import '../components/confirm/confirm.css';
 import '../components/dialog/dialog.css';
 import '../components/drawer/drawer.css';

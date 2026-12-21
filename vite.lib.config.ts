@@ -18,6 +18,7 @@ export default defineConfig({
         index: 'src/index.ts',
         button: 'src/components/button/index.ts',
         badge: 'src/components/badge/index.ts',
+        'comment-sidebar': 'src/components/comment-sidebar/index.ts',
         confirm: 'src/components/confirm/index.ts',
         dialog: 'src/components/dialog/index.ts',
         drawer: 'src/components/drawer/index.ts',

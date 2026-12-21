@@ -9,13 +9,22 @@ import ts from 'typescript';
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 export const manifest = read('package.json');
 export const output = path.resolve('artifacts/native');
-export const entries = Object.keys(manifest.exports).filter((key) => key !== './styles.css');
-export const specifiers = entries.map((key) => manifest.name + key.slice(1));
-export const imports = specifiers.map((name, index) => `import * as Entry${index} from '${name}';`);
-export const useEntries = `console.log(${entries.map((_, i) => `Object.keys(Entry${i})`).join(', ')});`;
+const componentEntries = Object.keys(manifest.exports).filter((key) => key !== './styles.css');
+export const entries = componentEntries.filter((key) => manifest.exports[key]['react-native']);
+
+function consumerImports(keys) {
+  const specifiers = keys.map((key) => manifest.name + key.slice(1));
+  const imports = specifiers.map((name, index) => `import * as Entry${index} from '${name}';`);
+  const useEntries = `console.log(${keys.map((_, i) => `Object.keys(Entry${i})`).join(', ')});`;
+  return { specifiers, imports, useEntries };
+}
+
+export const { imports, useEntries } = consumerImports(entries);
 
 export function verifyConsumer(platform) {
   const native = platform === 'react-native';
+  const keys = native ? entries : componentEntries;
+  const { specifiers, imports, useEntries } = consumerImports(keys);
   const versions = native ? read('examples/native/package.json') : manifest;
   const peers = native ? ['react', 'react-native', 'react-native-svg'] : ['react', 'react-dom'];
   const tarball = path.join(output, `hamster-note-components-${manifest.version}.tgz`);
@@ -124,7 +133,7 @@ export function verifyConsumer(platform) {
   );
   const runtime = JSON.parse(run(process.execPath, [`--conditions=${platform}`, 'resolve.mjs']));
   const resolutions = specifiers.map((specifier, index) => {
-    const target = manifest.exports[entries[index]][platform];
+    const target = manifest.exports[keys[index]][platform];
     const base = path.join(consumer, 'node_modules', manifest.name);
     const types = ts.resolveModuleName(
       specifier,
@@ -148,7 +157,7 @@ export function verifyConsumer(platform) {
   }
   save('consumer-result.json', JSON.stringify({ consumer, tarball, resolutions }, null, 2));
   console.log(
-    `${platform}: isolated install, ${entries.length} runtime and declaration targets, platform props, zero forbidden packages`,
+    `${platform}: isolated install, ${keys.length} runtime and declaration targets, platform props, zero forbidden packages`,
   );
 }
 

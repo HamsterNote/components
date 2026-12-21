@@ -1,6 +1,6 @@
 {
   "name": "@hamster-note/components",
-  "version": "0.4.0-beta.3",
+  "version": "0.4.0-beta.4",
   "description": "Reusable React components for HamsterNote products.",
   "type": "module",
   "license": "MIT",
@@ -62,6 +62,15 @@
       },
       "types": "./dist/badge.d.ts",
       "import": "./dist/badge.js"
+    },
+    "./comment-sidebar": {
+      "browser": {
+        "types": "./dist/comment-sidebar.d.ts",
+        "default": "./dist/comment-sidebar.js"
+      },
+      "react-native": null,
+      "types": "./dist/comment-sidebar.d.ts",
+      "import": "./dist/comment-sidebar.js"
     },
     "./confirm": {
       "browser": {

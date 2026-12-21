@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Badge, NoteCard, TextField, type ThemeMode, ThemeProvider } from '../index';
 import { ButtonDemo } from './ButtonDemo';
+import { CommentSidebarDemo } from './CommentSidebarDemo';
 import { ConfirmDemo } from './ConfirmDemo';
 import { DemoSection } from './DemoSection';
 import { DemoTopbar } from './DemoTopbar';
@@ -226,6 +227,14 @@ export function DemoApp() {
               title="ThemeProvider"
             >
               <ThemeDemo mode={themeMode} onFeedback={setFeedback} />
+            </DemoSection>
+            <DemoSection
+              description="嵌入式评论线程和多行撰写。"
+              eyebrow="14 / Content"
+              id="comment-sidebar"
+              title="CommentSidebar"
+            >
+              <CommentSidebarDemo />
             </DemoSection>
           </main>
 
