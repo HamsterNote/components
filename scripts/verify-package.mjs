@@ -41,6 +41,4 @@ for (const [key, entry] of Object.entries(manifest.exports)) {
   assert.equal(entry.import, entry.browser.default);
 }
 assert.ok([...files].every((file) => !file.startsWith('package/archive/')));
-console.log(
-  `${manifest.name}@${manifest.version}: package exports verified in ${tarball}`,
-);
+console.log(`${manifest.name}@${manifest.version}: package exports verified in ${tarball}`);
